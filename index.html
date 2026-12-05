@@ -971,6 +971,13 @@
         justify-content: flex-start;
       }
     }
+
+    #panel-admin .admin-request-card { background:#fffdf9; border:1px solid var(--paper-border); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+    #panel-admin .admin-request-title { font-family:'Cormorant Garamond',serif; font-size:21px; font-weight:700; color:var(--crimson-dark); }
+    #panel-admin .admin-request-meta { color:var(--ink-muted); font-size:12.5px; line-height:1.7; margin-top:5px; overflow-wrap:anywhere; }
+    #panel-admin .admin-request-items { margin:10px 0 0; padding-left:20px; font-size:13.5px; line-height:1.7; }
+    #panel-admin .admin-status { display:inline-block; border-radius:999px; padding:3px 9px; background:var(--amber-bg); color:var(--amber); font-size:11.5px; font-weight:700; }
+
   </style>
 </head>
 <body>
@@ -1035,6 +1042,7 @@
       <button type="button" class="tab-btn" data-tab="search">Tra cứu danh tự</button>
       <button type="button" class="tab-btn" data-tab="register">Đăng ký danh tự</button>
       <button type="button" class="tab-btn" data-tab="catalog">Bách danh lục</button>
+      <button type="button" class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">Quản trị</button>
     </nav>
 
     <section class="panel active" id="panel-notice">
@@ -1277,6 +1285,21 @@
         </label>
         <button type="button" class="mini-btn" id="seedDemoBtn">⚡ Tạo 1.500 dữ liệu mẫu</button>
       </div>
+    </section>
+
+
+    <section class="panel" id="panel-admin">
+      <div class="section-head">
+        <span class="section-hanzi">管理 ·</span>
+        <h2 class="section-title">Khu vực quản trị</h2>
+        <p class="section-sub">Danh sách hồ sơ đăng ký đang chờ xét duyệt. Giai đoạn này chỉ hiển thị và kiểm tra dữ liệu; thao tác duyệt sẽ được bổ sung sau khi xác minh cấu trúc và quyền dữ liệu.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <button type="button" class="mini-btn" id="refreshAdminRequestsBtn">↻ Tải lại hồ sơ</button>
+        <span id="adminRequestCount" style="font-size:13px;color:var(--ink-muted);"></span>
+      </div>
+      <div id="adminFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
+      <div id="adminRequestsList"></div>
     </section>
 
     <footer class="site-footer">
@@ -1538,6 +1561,7 @@
     const DEBOUNCE_MS = 250;
 
     let currentAuthUser = null;
+    let currentProfileRole = "member";
 
     function setAuthFeedback(message, isError = false) {
       const el = document.getElementById("authFeedback");
@@ -1552,9 +1576,76 @@
       const status = document.getElementById("authStatusText");
       const openBtn = document.getElementById("authOpenBtn");
       const outBtn = document.getElementById("authSignOutBtn");
+      const adminTab = document.getElementById("adminTabBtn");
       if (status) status.textContent = user ? `Đã đăng nhập: ${user.email || "thành viên"}` : "Chưa đăng nhập";
       if (openBtn) openBtn.textContent = user ? "Tài khoản" : "Đăng nhập / Đăng ký";
       if (outBtn) outBtn.style.display = user ? "inline-block" : "none";
+      if (!user) {
+        currentProfileRole = "member";
+        if (adminTab) adminTab.style.display = "none";
+        if (document.getElementById("panel-admin")?.classList.contains("active")) activateTab("notice");
+      }
+    }
+
+    async function loadCurrentProfileRole(user) {
+      currentProfileRole = "member";
+      const adminTab = document.getElementById("adminTabBtn");
+      if (!user) {
+        if (adminTab) adminTab.style.display = "none";
+        return;
+      }
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (error) {
+        if (adminTab) adminTab.style.display = "none";
+        const feedback = document.getElementById("adminFeedback");
+        if (feedback) feedback.textContent = "Không đọc được quyền tài khoản từ hồ sơ Supabase: " + error.message;
+        return;
+      }
+      currentProfileRole = data?.role || "member";
+      const canManage = ["admin", "super_admin"].includes(currentProfileRole);
+      if (adminTab) adminTab.style.display = canManage ? "inline-block" : "none";
+      if (canManage) loadPendingAdminRequests();
+    }
+
+    function escapeAdminText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    }
+
+    async function loadPendingAdminRequests() {
+      const list = document.getElementById("adminRequestsList");
+      const feedback = document.getElementById("adminFeedback");
+      const count = document.getElementById("adminRequestCount");
+      if (!list || !feedback || !count) return;
+      feedback.textContent = "Đang tải hồ sơ chờ duyệt…";
+      list.innerHTML = "";
+      const { data, error } = await supabaseClient
+        .from("registration_requests")
+        .select("id, category, owner_name, owner_facebook_url, established_at, usage_evidence_url, declared_exclusivity_status, exclusivity_evidence_url, origin_notes, review_status, submitted_at, request_items(han_viet, hanzi, sort_order)")
+        .eq("review_status", "pending")
+        .order("submitted_at", { ascending: true });
+      if (error) {
+        feedback.textContent = "Chưa tải được danh sách hồ sơ. Supabase trả về: " + error.message;
+        count.textContent = "";
+        return;
+      }
+      count.textContent = "Đang chờ: " + data.length + " hồ sơ";
+      feedback.textContent = data.length ? "Đã tải danh sách hồ sơ chờ xét duyệt." : "Hiện chưa có hồ sơ nào chờ duyệt.";
+      if (!data.length) return;
+      list.innerHTML = data.map(row => {
+        const items = (row.request_items || []).sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0));
+        const names = items.length ? items.map(item => "<li><strong>" + escapeAdminText(item.han_viet) + "</strong>" + (item.hanzi ? " · " + escapeAdminText(item.hanzi) : "") + "</li>").join("") : "<li>Chưa có danh tự chi tiết</li>";
+        const date = row.submitted_at ? new Date(row.submitted_at).toLocaleString("vi-VN") : "Không rõ";
+        const links = [
+          row.owner_facebook_url ? '<a class="fb-link" href="' + escapeAdminText(row.owner_facebook_url) + '" target="_blank" rel="noopener noreferrer">Facebook chủ danh</a>' : "",
+          row.usage_evidence_url ? '<a class="fb-link" href="' + escapeAdminText(row.usage_evidence_url) + '" target="_blank" rel="noopener noreferrer">Minh chứng khai lập</a>' : "",
+          row.exclusivity_evidence_url ? '<a class="fb-link" href="' + escapeAdminText(row.exclusivity_evidence_url) + '" target="_blank" rel="noopener noreferrer">Minh chứng độc quyền</a>' : ""
+        ].filter(Boolean).join(" · ");
+        return '<article class="admin-request-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">Chờ duyệt</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + (row.origin_notes ? '<br>Lưu ký: ' + escapeAdminText(row.origin_notes) : "") + '</div><ol class="admin-request-items">' + names + '</ol></article>';
+      }).join("");
     }
 
     function showPasswordRecoveryPanel(message = "") {
@@ -1570,6 +1661,7 @@
       try {
         supabaseClient.auth.onAuthStateChange((event, session) => {
           refreshAuthUI(session?.user || null);
+          if (session?.user) loadCurrentProfileRole(session.user);
           if (event === "PASSWORD_RECOVERY") {
             showPasswordRecoveryPanel("Liên kết hợp lệ. Hãy đặt mật khẩu mới.");
           }
@@ -1577,6 +1669,7 @@
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
         refreshAuthUI(data.session?.user || null);
+        if (data.session?.user) await loadCurrentProfileRole(data.session.user);
         if (new URLSearchParams(window.location.search).has("recovery") && data.session) {
           showPasswordRecoveryPanel("Phiên khôi phục đã được xác nhận. Hãy đặt mật khẩu mới.");
         }
@@ -2957,6 +3050,7 @@
       document.getElementById("authSignUpBtn").addEventListener("click", signUpMember);
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
+      document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
       document.getElementById("forgotPasswordBtn").addEventListener("click", sendPasswordRecovery);
       document.getElementById("passwordRecoveryForm").addEventListener("submit", saveRecoveredPassword);
       initializeSupabaseAuth();

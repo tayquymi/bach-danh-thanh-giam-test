@@ -397,8 +397,7 @@
       color: var(--ink-muted);
       font-size: 13.5px;
     }
-    .notice-sublist li {
-      margin-bottom: 5px;
+    .notice-sublist li {      margin-bottom: 5px;
     }
 
     .notice-sub-label {
@@ -797,8 +796,7 @@
       color: var(--crimson);
     }
     .action-btn.delete-btn:hover {
-      background: var(--rose-bg);
-      border-color: var(--crimson);
+      background: var(--rose-bg);      border-color: var(--crimson);
       color: var(--crimson-dark);
     }
 
@@ -1197,7 +1195,6 @@
         <div class="field-group">
           <label class="field-label" for="regOwner">Chủ danh <span class="req">*</span></label>          <input type="text" id="regOwner" class="input-control" placeholder="Tên hoặc bút danh chủ sở hữu" required />
         </div>
-
         <div class="field-group">
           <label class="field-label" for="regFb">Duyên kết / Link Facebook chủ danh <span class="req">*</span></label>
           <input type="url" id="regFb" class="input-control" placeholder="https://facebook.com/..." required />
@@ -1307,7 +1304,6 @@
           <button type="submit" class="primary-btn" id="authSignInBtn" style="width:auto;padding:8px 18px;">Đăng nhập</button>
         </div>
       </form>
-    </div>
     <div id="passwordRecoveryPanel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--paper-border);">
       <h4 style="margin:0 0 8px;color:var(--crimson-dark);">Đặt mật khẩu mới</h4>
       <p style="font-size:13px;line-height:1.55;color:var(--ink-muted);margin:0 0 10px;">Nhập mật khẩu mới cho tài khoản quản trị của bạn.</p>
@@ -1317,6 +1313,7 @@
         <div id="passwordRecoveryFeedback" style="font-size:13px;line-height:1.55;margin:8px 0;"></div>
         <button type="submit" class="primary-btn">Lưu mật khẩu mới</button>
       </form>
+    </div>
     </div>
   </div>
 
@@ -1597,8 +1594,7 @@
       const btn = document.getElementById("forgotPasswordBtn");
       btn.disabled = true;
       try {
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-          redirectTo: "https://tayquymi.github.io/bach-danh-thanh-giam-test/?recovery=1"
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {          redirectTo: "https://tayquymi.github.io/bach-danh-thanh-giam-test/?recovery=1"
         });
         if (error) throw error;
         setAuthFeedback("Đã gửi email đặt lại mật khẩu. Mở link mới nhất trong Gmail để tiếp tục.", false);
@@ -1997,8 +1993,7 @@
       const proofLink = isExclusive
         ? (document.getElementById("reqEditProofLink").value || "").trim()
         : "";
-      const usageProofLink = (document.getElementById("reqEditUsageProofLink").value || "").trim();
-      const reason = document.getElementById("reqEditReason").value.trim();
+      const usageProofLink = (document.getElementById("reqEditUsageProofLink").value || "").trim();      const reason = document.getElementById("reqEditReason").value.trim();
 
       if (isExclusive && !proofLink) {
         alert("Vui lòng nhập link bằng chứng độc quyền khi chọn trạng thái Đã độc quyền.");
@@ -2397,8 +2392,7 @@
               <span class="pill pill-group" style="margin-left: 4px;">${escapeHtml(normalizeCategoryType(record.categoryType))}</span>
               — Chủ danh: <strong>${escapeHtml(record.owner || "Chưa rõ")}</strong>
               ${record.fbLink ? `· <a class="fb-link" href="${escapeAttr(record.fbLink)}" target="_blank" rel="noopener noreferrer">Duyên kết</a>` : ""}
-              ${renderUsageProofLinkHtml(record.usageProof)}
-              ${renderProofLinkHtml(record.proof)}
+              ${renderUsageProofLinkHtml(record.usageProof)}              ${renderProofLinkHtml(record.proof)}
             </div>
             <div style="font-size: 12.5px; color: var(--ink-muted); margin-top: 2px;">
               ${escapeHtml(info.detail)} · Danh trạng: <strong>${escapeHtml(record.exclusiveStatus || "Chưa độc quyền")}</strong>${record.note ? `<div class="note-display" style="margin-top: 4px;">Lưu ký: ${escapeHtml(record.note)}</div>` : ""}
@@ -2797,8 +2791,7 @@
           numBtn.type = "button";
           numBtn.className = "page-num-btn" + (item === currentPage ? " active" : "");
           numBtn.textContent = `[${item}]`;
-          numBtn.setAttribute("aria-label", `Trang ${item}`);
-          if (item === currentPage) {
+          numBtn.setAttribute("aria-label", `Trang ${item}`);          if (item === currentPage) {
             numBtn.setAttribute("aria-current", "page");
           }
           numBtn.addEventListener("click", () => goToCatalogPage(item, totalPages, true));

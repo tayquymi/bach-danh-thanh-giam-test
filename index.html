@@ -3009,19 +3009,95 @@
       wrap.appendChild(nextBtn);
     }
 
-    function renderCatalog() {
-      const filtered = getFilteredCatalog();
+    let catalogDataSource = "supabase";
+    let catalogTotalCount = 0;
+    let catalogLoadToken = 0;
+
+    function mapSupabaseNameRecord(row) {
+      const items = Array.isArray(row.name_items) ? [...row.name_items].sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0)) : [];
+      const first = items[0] || {};
+      return hydrateRecord({
+        id: row.id,
+        code: row.catalog_code || "",
+        name: first.han_viet || "",
+        hanzi: first.hanzi || "",
+        owner: row.owner_name || "",
+        fbLink: row.owner_facebook_url || "",
+        createdDate: row.established_at || row.created_at || "",
+        usageProof: row.usage_evidence_url || "",
+        exclusiveStatus: row.official_exclusivity_status || "Chưa độc quyền",
+        proof: row.exclusivity_evidence_url || "",
+        note: row.origin_notes || "",
+        categoryType: row.category || "Cá nhân",
+        groupMembers: items.slice(1).map(item => item.han_viet).filter(Boolean)
+      });
+    }
+
+    async function fetchSupabaseCatalogPage() {
+      const token = ++catalogLoadToken;
+      const listEl = document.getElementById("catalogList");
+      const counterEl = document.getElementById("catalogCounterText");
+      if (listEl) listEl.innerHTML = '<div class="level-group"><p style="margin:0;color:var(--ink-muted);">Đang tải Bách danh lục...</p></div>';
+
+      const keyword = (document.getElementById("catalogFilterInput")?.value || "").trim();
+      const category = document.getElementById("catalogCategoryFilter")?.value || "ALL";
+      const status = document.getElementById("catalogStatusFilter")?.value || "ALL";
+      const from = (currentPage - 1) * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+
+      let query = supabaseClient
+        .from("name_records")
+        .select("id,catalog_code,category,owner_name,owner_facebook_url,established_at,usage_evidence_url,official_exclusivity_status,exclusivity_evidence_url,origin_notes,created_at,name_items(han_viet,hanzi,sort_order)", { count: "exact" })
+        .eq("publication_status", "published")
+        .order("catalog_code", { ascending: true })
+        .range(from, to);
+
+      if (category !== "ALL") query = query.eq("category", category);
+      if (status !== "ALL") query = query.eq("official_exclusivity_status", status);
+      if (keyword) {
+        const safeKeyword = keyword.replace(/[,%()]/g, " ").trim();
+        if (safeKeyword) query = query.or("catalog_code.ilike.%"+safeKeyword+"%,owner_name.ilike.%"+safeKeyword+"%,origin_notes.ilike.%"+safeKeyword+"%");
+      }
+
+      const { data, error, count } = await query;
+      if (token !== catalogLoadToken) return;
+      if (error) {
+        catalogDataSource = "fallback";
+        updateSyncBar("Chưa đọc được Bách danh lục từ Supabase: " + error.message);
+        if (counterEl) counterEl.textContent = "Đang hiển thị dữ liệu dự phòng trên thiết bị.";
+        return false;
+      }
+
+      catalogDataSource = "supabase";
+      catalogTotalCount = count || 0;
+      records = (data || []).map(mapSupabaseNameRecord);
+      refreshStats();
+      updateSyncBar("Đã kết nối Supabase · Đang hiển thị danh tự đã công bố.");
+      return true;
+    }
+
+    async function renderCatalog() {
+      if (catalogDataSource === "supabase") {
+        const ok = await fetchSupabaseCatalogPage();
+        if (!ok) {
+          catalogDataSource = "fallback";
+          renderCatalog();
+          return;
+        }
+      }
+      const filtered = catalogDataSource === "supabase" ? records : getFilteredCatalog();
       const listEl = document.getElementById("catalogList");
       const counterEl = document.getElementById("catalogCounterText");
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      const totalItems = catalogDataSource === "supabase" ? catalogTotalCount : filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
       if (currentPage > totalPages) currentPage = totalPages;
 
-      const startIdx = (currentPage - 1) * PAGE_SIZE;
-      const slice = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+      const startIdx = catalogDataSource === "supabase" ? (currentPage - 1) * PAGE_SIZE : (currentPage - 1) * PAGE_SIZE;
+      const slice = catalogDataSource === "supabase" ? filtered : filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
       if (filtered.length === 0) {
-        counterEl.textContent = `Hiện 0 / 0 danh tự (Tổng kho: ${records.length.toLocaleString("vi-VN")})`;
+        counterEl.textContent = `Hiện 0 / ${totalItems.toLocaleString("vi-VN")} danh tự`;
         listEl.innerHTML = `<div class="level-group"><p style="margin: 0; color: var(--ink-muted);">Không tìm thấy danh tự nào phù hợp bộ lọc hiện tại.</p></div>`;
         renderPagination(1);
         return;
@@ -3029,7 +3105,7 @@
 
       const showFrom = startIdx + 1;
       const showTo = startIdx + slice.length;
-      counterEl.textContent = `Trang ${currentPage}/${totalPages} · Hiện ${showFrom}–${showTo} / ${filtered.length.toLocaleString("vi-VN")} danh tự (Tổng kho: ${records.length.toLocaleString("vi-VN")})`;
+      counterEl.textContent = `Trang ${currentPage}/${totalPages} · Hiện ${showFrom}–${showTo} / ${totalItems.toLocaleString("vi-VN")} danh tự`;
 
       listEl.innerHTML = "";
       slice.forEach((item) => {
@@ -3184,6 +3260,7 @@
         saveToCache(records);
       }
 
+      catalogDataSource = "supabase";
       refreshStats();
       renderCatalog();
 
@@ -3262,10 +3339,11 @@
         safeStorageRemove(STORAGE_KEY_RECORDS);
         safeStorageRemove(STORAGE_KEY_META);
         records = [...INITIAL_SEED_DATA];
+        catalogDataSource = "supabase";
         currentPage = 1;
         refreshStats();
         renderCatalog();
-        updateSyncBar("Đã xóa Cache — khôi phục danh sách khởi tạo.");
+        updateSyncBar("Đã xóa Cache cục bộ — đang tải danh lục từ Supabase.");
       });
 
       const modal = document.getElementById("configModal");

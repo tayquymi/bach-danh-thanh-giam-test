@@ -1310,6 +1310,13 @@
           <option value="Tập thể">Tập thể</option>
           <option value="Tên đôi">Tên đôi</option>
         </select>
+        <select id="adminRequestStatus" aria-label="Lọc theo trạng thái hồ sơ" style="width:100%;min-width:0;padding:10px 12px;border:1px solid var(--paper-border);border-radius:8px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
+          <option value="">Tất cả trạng thái</option>
+          <option value="pending">Chờ duyệt</option>
+          <option value="approved">Đã duyệt</option>
+          <option value="needs_revision">Cần bổ sung</option>
+          <option value="rejected">Từ chối</option>
+        </select>
         <select id="adminRequestSort" aria-label="Sắp xếp hồ sơ" style="width:100%;min-width:0;padding:10px 12px;border:1px solid var(--paper-border);border-radius:8px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
           <option value="oldest">Cũ nhất trước</option>
           <option value="newest">Mới nhất trước</option>
@@ -1644,19 +1651,23 @@
       const search = (document.getElementById("adminRequestSearch")?.value || "").trim().toLocaleLowerCase("vi");
       const category = document.getElementById("adminRequestCategory")?.value || "";
       const sort = document.getElementById("adminRequestSort")?.value || "oldest";
+      const status = document.getElementById("adminRequestStatus")?.value || "";
       if (!list || !count) return;
       const filtered = adminRequestsCache.filter(row => {
         const names = (row.request_items || []).map(item => [item.han_viet, item.hanzi].join(" ")).join(" ");
         const haystack = [row.id, row.owner_name, row.category, names].join(" ").toLocaleLowerCase("vi");
         const matchesSearch = haystack.includes(search);
         const matchesCategory = !category || row.category === category;
-        return matchesSearch && matchesCategory;
+        const matchesStatus = !status || row.review_status === status;
+        return matchesSearch && matchesCategory && matchesStatus;
       });
       filtered.sort((a,b) => {
         const diff = new Date(a.submitted_at || 0).getTime() - new Date(b.submitted_at || 0).getTime();
         return sort === "newest" ? -diff : diff;
       });
-      count.textContent = "Đang chờ: " + adminRequestsCache.length + " hồ sơ · Hiển thị: " + filtered.length;
+      const pendingCount = adminRequestsCache.filter(row => row.review_status === "pending").length;
+      const approvedCount = adminRequestsCache.filter(row => row.review_status === "approved").length;
+      count.textContent = "Tổng: " + adminRequestsCache.length + " · Chờ duyệt: " + pendingCount + " · Đã duyệt: " + approvedCount + " · Đang hiển thị: " + filtered.length;
       if (!filtered.length) {
         list.innerHTML = '<p style="padding:14px;color:var(--ink-muted);text-align:center;">' + (adminRequestsCache.length ? "Không tìm thấy hồ sơ phù hợp." : "Hiện chưa có hồ sơ nào chờ duyệt.") + '</p>';
         return;
@@ -1684,7 +1695,10 @@
           '<div class="admin-detail-row"><span class="admin-detail-label">Lưu ký:</span> ' + escapeAdminText(row.origin_notes || "Không có") + '</div>' +
           '<div class="admin-detail-row"><span class="admin-detail-label">Mã hồ sơ:</span> ' + escapeAdminText(row.id) + '</div>' +
           '</div>';
-        return '<article class="admin-request-card" data-request-id="' + escapeAdminText(row.id) + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">Chờ duyệt</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + '</div><ol class="admin-request-items">' + names + '</ol><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="admin-detail-btn" data-admin-detail-toggle>＋ Xem chi tiết hồ sơ</button><button type="button" class="mini-btn" data-admin-approve style="margin-top:12px;">✓ Duyệt hồ sơ</button></div>' + details + '</article>';
+        const statusLabels = { pending: "Chờ duyệt", approved: "Đã duyệt", needs_revision: "Cần bổ sung", rejected: "Đã từ chối" };
+        const statusLabel = statusLabels[row.review_status] || row.review_status || "Chưa rõ";
+        const approveAction = row.review_status === "pending" ? '<button type="button" class="mini-btn" data-admin-approve style="margin-top:12px;">✓ Duyệt hồ sơ</button>' : "";
+        return '<article class="admin-request-card" data-request-id="' + escapeAdminText(row.id) + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">' + escapeAdminText(statusLabel) + '</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + '</div><ol class="admin-request-items">' + names + '</ol><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="admin-detail-btn" data-admin-detail-toggle>＋ Xem chi tiết hồ sơ</button>' + approveAction + '</div>' + details + '</article>';
       }).join("");
     }
 
@@ -1718,12 +1732,11 @@
       const feedback = document.getElementById("adminFeedback");
       const count = document.getElementById("adminRequestCount");
       if (!list || !feedback || !count) return;
-      feedback.textContent = "Đang tải hồ sơ chờ duyệt…";
+      feedback.textContent = "Đang tải toàn bộ hồ sơ…";
       list.innerHTML = "";
       const { data, error } = await supabaseClient
         .from("registration_requests")
         .select("id, category, owner_name, owner_facebook_url, established_at, usage_evidence_url, declared_exclusivity_status, exclusivity_evidence_url, origin_notes, review_status, submitted_at, request_items(han_viet, hanzi, sort_order)")
-        .eq("review_status", "pending")
         .order("submitted_at", { ascending: true });
       if (error) {
         feedback.textContent = "Chưa tải được danh sách hồ sơ. Supabase trả về: " + error.message;
@@ -1731,7 +1744,7 @@
         return;
       }
       adminRequestsCache = data || [];
-      feedback.textContent = adminRequestsCache.length ? "Đã tải danh sách hồ sơ chờ xét duyệt." : "Hiện chưa có hồ sơ nào chờ duyệt.";
+      feedback.textContent = adminRequestsCache.length ? "Đã tải toàn bộ hồ sơ đăng ký." : "Hiện chưa có hồ sơ đăng ký nào.";
       renderAdminRequests();
     }
 
@@ -3141,6 +3154,7 @@
       document.getElementById("adminRequestSearch").addEventListener("input", renderAdminRequests);
       document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);
+      document.getElementById("adminRequestStatus").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestsList").addEventListener("click", event => {
         const approveButton = event.target.closest("[data-admin-approve]");
         if (approveButton) {

@@ -1302,9 +1302,15 @@
         <button type="button" class="mini-btn" id="refreshAdminRequestsBtn">↻ Tải lại hồ sơ</button>
         <span id="adminRequestCount" style="font-size:13px;color:var(--ink-muted);"></span>
       </div>
-      <div style="display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,240px);gap:9px;margin:10px 0 14px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:10px 0 14px;">
         <input id="adminRequestSearch" type="search" placeholder="Tìm chủ danh, danh tự hoặc mã hồ sơ…" aria-label="Tìm hồ sơ quản trị" style="width:100%;min-width:0;padding:10px 12px;border:1px solid var(--paper-border);border-radius:8px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
-        <select id="adminRequestSort" aria-label="Sắp xếp hồ sơ" style="width:100%;padding:10px 12px;border:1px solid var(--paper-border);border-radius:8px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
+        <select id="adminRequestCategory" aria-label="Lọc theo danh loại" style="width:100%;min-width:0;padding:10px 12px;border:1px solid var(--paper-border);border-radius:8px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
+          <option value="">Tất cả danh loại</option>
+          <option value="Cá nhân">Cá nhân</option>
+          <option value="Tập thể">Tập thể</option>
+          <option value="Tên đôi">Tên đôi</option>
+        </select>
+        <select id="adminRequestSort" aria-label="Sắp xếp hồ sơ" style="width:100%;min-width:0;padding:10px 12px;border:1px solid var(--paper-border);border-radius:8px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
           <option value="oldest">Cũ nhất trước</option>
           <option value="newest">Mới nhất trước</option>
         </select>
@@ -1636,12 +1642,15 @@
       const list = document.getElementById("adminRequestsList");
       const count = document.getElementById("adminRequestCount");
       const search = (document.getElementById("adminRequestSearch")?.value || "").trim().toLocaleLowerCase("vi");
+      const category = document.getElementById("adminRequestCategory")?.value || "";
       const sort = document.getElementById("adminRequestSort")?.value || "oldest";
       if (!list || !count) return;
       const filtered = adminRequestsCache.filter(row => {
         const names = (row.request_items || []).map(item => [item.han_viet, item.hanzi].join(" ")).join(" ");
         const haystack = [row.id, row.owner_name, row.category, names].join(" ").toLocaleLowerCase("vi");
-        return haystack.includes(search);
+        const matchesSearch = haystack.includes(search);
+        const matchesCategory = !category || row.category === category;
+        return matchesSearch && matchesCategory;
       });
       filtered.sort((a,b) => {
         const diff = new Date(a.submitted_at || 0).getTime() - new Date(b.submitted_at || 0).getTime();
@@ -3105,6 +3114,7 @@
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
       document.getElementById("adminRequestSearch").addEventListener("input", renderAdminRequests);
+      document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestsList").addEventListener("click", event => {
         const button = event.target.closest("[data-admin-detail-toggle]");

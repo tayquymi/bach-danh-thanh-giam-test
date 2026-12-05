@@ -977,6 +977,10 @@
     #panel-admin .admin-request-meta { color:var(--ink-muted); font-size:12.5px; line-height:1.7; margin-top:5px; overflow-wrap:anywhere; }
     #panel-admin .admin-request-items { margin:10px 0 0; padding-left:20px; font-size:13.5px; line-height:1.7; }
     #panel-admin .admin-status { display:inline-block; border-radius:999px; padding:3px 9px; background:var(--amber-bg); color:var(--amber); font-size:11.5px; font-weight:700; }
+    #panel-admin .admin-detail-btn { margin-top:12px; padding:7px 12px; border:1px solid var(--gold); border-radius:8px; background:transparent; color:var(--crimson-dark); font:600 12px "Plus Jakarta Sans",sans-serif; cursor:pointer; }
+    #panel-admin .admin-request-detail { margin-top:12px; padding:12px; border-radius:9px; background:#f7f0e4; border:1px solid var(--paper-border); }
+    #panel-admin .admin-detail-row { margin:5px 0; font-size:13px; line-height:1.65; overflow-wrap:anywhere; }
+    #panel-admin .admin-detail-label { color:var(--ink-muted); font-weight:700; }
 
   </style>
 </head>
@@ -1615,6 +1619,11 @@
       return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     }
 
+    function safeAdminUrl(value) {
+      const url = String(value || "").trim();
+      return /^https?:\/\//i.test(url) ? escapeAdminText(url) : "";
+    }
+
     async function loadPendingAdminRequests() {
       const list = document.getElementById("adminRequestsList");
       const feedback = document.getElementById("adminFeedback");
@@ -1639,12 +1648,26 @@
         const items = (row.request_items || []).sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0));
         const names = items.length ? items.map(item => "<li><strong>" + escapeAdminText(item.han_viet) + "</strong>" + (item.hanzi ? " · " + escapeAdminText(item.hanzi) : "") + "</li>").join("") : "<li>Chưa có danh tự chi tiết</li>";
         const date = row.submitted_at ? new Date(row.submitted_at).toLocaleString("vi-VN") : "Không rõ";
+        const ownerUrl = safeAdminUrl(row.owner_facebook_url);
+        const usageUrl = safeAdminUrl(row.usage_evidence_url);
+        const exclusivityUrl = safeAdminUrl(row.exclusivity_evidence_url);
         const links = [
-          row.owner_facebook_url ? '<a class="fb-link" href="' + escapeAdminText(row.owner_facebook_url) + '" target="_blank" rel="noopener noreferrer">Facebook chủ danh</a>' : "",
-          row.usage_evidence_url ? '<a class="fb-link" href="' + escapeAdminText(row.usage_evidence_url) + '" target="_blank" rel="noopener noreferrer">Minh chứng khai lập</a>' : "",
-          row.exclusivity_evidence_url ? '<a class="fb-link" href="' + escapeAdminText(row.exclusivity_evidence_url) + '" target="_blank" rel="noopener noreferrer">Minh chứng độc quyền</a>' : ""
+          ownerUrl ? '<a class="fb-link" href="' + ownerUrl + '" target="_blank" rel="noopener noreferrer">Facebook chủ danh</a>' : "",
+          usageUrl ? '<a class="fb-link" href="' + usageUrl + '" target="_blank" rel="noopener noreferrer">Minh chứng khai lập</a>' : "",
+          exclusivityUrl ? '<a class="fb-link" href="' + exclusivityUrl + '" target="_blank" rel="noopener noreferrer">Minh chứng độc quyền</a>' : ""
         ].filter(Boolean).join(" · ");
-        return '<article class="admin-request-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">Chờ duyệt</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + (row.origin_notes ? '<br>Lưu ký: ' + escapeAdminText(row.origin_notes) : "") + '</div><ol class="admin-request-items">' + names + '</ol></article>';
+        const details = '<div class="admin-request-detail" hidden>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Chủ danh:</span> ' + escapeAdminText(row.owner_name || "—") + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Danh loại:</span> ' + escapeAdminText(row.category || "—") + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Ngày khai lập:</span> ' + escapeAdminText(row.established_at || "Chưa cung cấp") + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Facebook liên kết:</span> ' + (ownerUrl ? '<a href="' + ownerUrl + '" target="_blank" rel="noopener noreferrer">Mở trang Facebook</a>' : "Chưa cung cấp") + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Minh chứng khai lập:</span> ' + (usageUrl ? '<a href="' + usageUrl + '" target="_blank" rel="noopener noreferrer">Mở minh chứng</a>' : "Chưa cung cấp") + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Danh trạng khai báo:</span> ' + escapeAdminText(row.declared_exclusivity_status || "—") + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Minh chứng độc quyền:</span> ' + (exclusivityUrl ? '<a href="' + exclusivityUrl + '" target="_blank" rel="noopener noreferrer">Mở minh chứng</a>' : "Chưa cung cấp") + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Lưu ký:</span> ' + escapeAdminText(row.origin_notes || "Không có") + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Mã hồ sơ:</span> ' + escapeAdminText(row.id) + '</div>' +
+          '</div>';
+        return '<article class="admin-request-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">Chờ duyệt</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + '</div><ol class="admin-request-items">' + names + '</ol><button type="button" class="admin-detail-btn" data-admin-detail-toggle>＋ Xem chi tiết hồ sơ</button>' + details + '</article>';
       }).join("");
     }
 
@@ -3051,6 +3074,14 @@
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
+      document.getElementById("adminRequestsList").addEventListener("click", event => {
+        const button = event.target.closest("[data-admin-detail-toggle]");
+        if (!button) return;
+        const detail = button.parentElement.querySelector(".admin-request-detail");
+        if (!detail) return;
+        detail.hidden = !detail.hidden;
+        button.textContent = detail.hidden ? "＋ Xem chi tiết hồ sơ" : "－ Thu gọn chi tiết";
+      });
       document.getElementById("forgotPasswordBtn").addEventListener("click", sendPasswordRecovery);
       document.getElementById("passwordRecoveryForm").addEventListener("submit", saveRecoveredPassword);
       initializeSupabaseAuth();

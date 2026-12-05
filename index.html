@@ -1302,6 +1302,13 @@
         <button type="button" class="mini-btn" id="refreshAdminRequestsBtn">↻ Tải lại hồ sơ</button>
         <span id="adminRequestCount" style="font-size:13px;color:var(--ink-muted);"></span>
       </div>
+      <div style="display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,240px);gap:9px;margin:10px 0 14px;">
+        <input id="adminRequestSearch" type="search" placeholder="Tìm chủ danh, danh tự hoặc mã hồ sơ…" aria-label="Tìm hồ sơ quản trị" style="width:100%;min-width:0;padding:10px 12px;border:1px solid var(--paper-border);border-radius:8px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
+        <select id="adminRequestSort" aria-label="Sắp xếp hồ sơ" style="width:100%;padding:10px 12px;border:1px solid var(--paper-border);border-radius:8px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
+          <option value="oldest">Cũ nhất trước</option>
+          <option value="newest">Mới nhất trước</option>
+        </select>
+      </div>
       <div id="adminFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
       <div id="adminRequestsList"></div>
     </section>
@@ -1566,6 +1573,7 @@
 
     let currentAuthUser = null;
     let currentProfileRole = "member";
+    let adminRequestsCache = [];
 
     function setAuthFeedback(message, isError = false) {
       const el = document.getElementById("authFeedback");
@@ -1624,28 +1632,28 @@
       return /^https?:\/\//i.test(url) ? escapeAdminText(url) : "";
     }
 
-    async function loadPendingAdminRequests() {
+    function renderAdminRequests() {
       const list = document.getElementById("adminRequestsList");
-      const feedback = document.getElementById("adminFeedback");
       const count = document.getElementById("adminRequestCount");
-      if (!list || !feedback || !count) return;
-      feedback.textContent = "Đang tải hồ sơ chờ duyệt…";
-      list.innerHTML = "";
-      const { data, error } = await supabaseClient
-        .from("registration_requests")
-        .select("id, category, owner_name, owner_facebook_url, established_at, usage_evidence_url, declared_exclusivity_status, exclusivity_evidence_url, origin_notes, review_status, submitted_at, request_items(han_viet, hanzi, sort_order)")
-        .eq("review_status", "pending")
-        .order("submitted_at", { ascending: true });
-      if (error) {
-        feedback.textContent = "Chưa tải được danh sách hồ sơ. Supabase trả về: " + error.message;
-        count.textContent = "";
+      const search = (document.getElementById("adminRequestSearch")?.value || "").trim().toLocaleLowerCase("vi");
+      const sort = document.getElementById("adminRequestSort")?.value || "oldest";
+      if (!list || !count) return;
+      const filtered = adminRequestsCache.filter(row => {
+        const names = (row.request_items || []).map(item => [item.han_viet, item.hanzi].join(" ")).join(" ");
+        const haystack = [row.id, row.owner_name, row.category, names].join(" ").toLocaleLowerCase("vi");
+        return haystack.includes(search);
+      });
+      filtered.sort((a,b) => {
+        const diff = new Date(a.submitted_at || 0).getTime() - new Date(b.submitted_at || 0).getTime();
+        return sort === "newest" ? -diff : diff;
+      });
+      count.textContent = "Đang chờ: " + adminRequestsCache.length + " hồ sơ · Hiển thị: " + filtered.length;
+      if (!filtered.length) {
+        list.innerHTML = '<p style="padding:14px;color:var(--ink-muted);text-align:center;">' + (adminRequestsCache.length ? "Không tìm thấy hồ sơ phù hợp." : "Hiện chưa có hồ sơ nào chờ duyệt.") + '</p>';
         return;
       }
-      count.textContent = "Đang chờ: " + data.length + " hồ sơ";
-      feedback.textContent = data.length ? "Đã tải danh sách hồ sơ chờ xét duyệt." : "Hiện chưa có hồ sơ nào chờ duyệt.";
-      if (!data.length) return;
-      list.innerHTML = data.map(row => {
-        const items = (row.request_items || []).sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0));
+      list.innerHTML = filtered.map(row => {
+        const items = (row.request_items || []).slice().sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0));
         const names = items.length ? items.map(item => "<li><strong>" + escapeAdminText(item.han_viet) + "</strong>" + (item.hanzi ? " · " + escapeAdminText(item.hanzi) : "") + "</li>").join("") : "<li>Chưa có danh tự chi tiết</li>";
         const date = row.submitted_at ? new Date(row.submitted_at).toLocaleString("vi-VN") : "Không rõ";
         const ownerUrl = safeAdminUrl(row.owner_facebook_url);
@@ -1669,6 +1677,28 @@
           '</div>';
         return '<article class="admin-request-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">Chờ duyệt</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + '</div><ol class="admin-request-items">' + names + '</ol><button type="button" class="admin-detail-btn" data-admin-detail-toggle>＋ Xem chi tiết hồ sơ</button>' + details + '</article>';
       }).join("");
+    }
+
+    async function loadPendingAdminRequests() {
+      const list = document.getElementById("adminRequestsList");
+      const feedback = document.getElementById("adminFeedback");
+      const count = document.getElementById("adminRequestCount");
+      if (!list || !feedback || !count) return;
+      feedback.textContent = "Đang tải hồ sơ chờ duyệt…";
+      list.innerHTML = "";
+      const { data, error } = await supabaseClient
+        .from("registration_requests")
+        .select("id, category, owner_name, owner_facebook_url, established_at, usage_evidence_url, declared_exclusivity_status, exclusivity_evidence_url, origin_notes, review_status, submitted_at, request_items(han_viet, hanzi, sort_order)")
+        .eq("review_status", "pending")
+        .order("submitted_at", { ascending: true });
+      if (error) {
+        feedback.textContent = "Chưa tải được danh sách hồ sơ. Supabase trả về: " + error.message;
+        count.textContent = "";
+        return;
+      }
+      adminRequestsCache = data || [];
+      feedback.textContent = adminRequestsCache.length ? "Đã tải danh sách hồ sơ chờ xét duyệt." : "Hiện chưa có hồ sơ nào chờ duyệt.";
+      renderAdminRequests();
     }
 
     function showPasswordRecoveryPanel(message = "") {
@@ -3074,6 +3104,8 @@
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
+      document.getElementById("adminRequestSearch").addEventListener("input", renderAdminRequests);
+      document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestsList").addEventListener("click", event => {
         const button = event.target.closest("[data-admin-detail-toggle]");
         if (!button) return;

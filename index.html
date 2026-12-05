@@ -1583,7 +1583,7 @@
       if (!user) {
         currentProfileRole = "member";
         if (adminTab) adminTab.style.display = "none";
-        if (document.getElementById("panel-admin")?.classList.contains("active")) activateTab("notice");
+        if (document.getElementById("panel-admin")?.classList.contains("active")) { document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === "notice")); document.querySelectorAll(".panel").forEach(panel => panel.classList.toggle("active", panel.id === "panel-notice")); }
       }
     }
 

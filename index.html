@@ -397,7 +397,6 @@
       color: var(--ink-muted);
       font-size: 13.5px;
     }
-
     .notice-sublist li {
       margin-bottom: 5px;
     }
@@ -797,7 +796,6 @@
       border-color: var(--crimson);
       color: var(--crimson);
     }
-
     .action-btn.delete-btn:hover {
       background: var(--rose-bg);
       border-color: var(--crimson);
@@ -1197,8 +1195,7 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="regOwner">Chủ danh <span class="req">*</span></label>
-          <input type="text" id="regOwner" class="input-control" placeholder="Tên hoặc bút danh chủ sở hữu" required />
+          <label class="field-label" for="regOwner">Chủ danh <span class="req">*</span></label>          <input type="text" id="regOwner" class="input-control" placeholder="Tên hoặc bút danh chủ sở hữu" required />
         </div>
 
         <div class="field-group">
@@ -1300,12 +1297,25 @@
       <form id="authForm">
         <div class="field-group"><label class="field-label" for="authEmail">Email</label><input id="authEmail" class="input-control" type="email" autocomplete="email" required placeholder="email@example.com"></div>
         <div class="field-group"><label class="field-label" for="authPassword">Mật khẩu</label><input id="authPassword" class="input-control" type="password" autocomplete="current-password" minlength="6" required placeholder="Tối thiểu 6 ký tự"></div>
+        <div style="display:flex;justify-content:flex-start;margin:4px 0 8px;">
+          <button type="button" class="mini-btn" id="forgotPasswordBtn">Quên mật khẩu?</button>
+        </div>
         <div id="authFeedback" style="font-size:13px;line-height:1.55;margin:8px 0;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">
           <button type="button" class="mini-btn" id="closeAuthModalBtn">Đóng</button>
           <button type="button" class="mini-btn" id="authSignUpBtn">Tạo tài khoản</button>
           <button type="submit" class="primary-btn" id="authSignInBtn" style="width:auto;padding:8px 18px;">Đăng nhập</button>
         </div>
+      </form>
+    </div>
+    <div id="passwordRecoveryPanel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--paper-border);">
+      <h4 style="margin:0 0 8px;color:var(--crimson-dark);">Đặt mật khẩu mới</h4>
+      <p style="font-size:13px;line-height:1.55;color:var(--ink-muted);margin:0 0 10px;">Nhập mật khẩu mới cho tài khoản quản trị của bạn.</p>
+      <form id="passwordRecoveryForm">
+        <div class="field-group"><label class="field-label" for="newAuthPassword">Mật khẩu mới</label><input id="newAuthPassword" class="input-control" type="password" minlength="6" autocomplete="new-password" required placeholder="Tối thiểu 6 ký tự"></div>
+        <div class="field-group"><label class="field-label" for="confirmAuthPassword">Nhập lại mật khẩu mới</label><input id="confirmAuthPassword" class="input-control" type="password" minlength="6" autocomplete="new-password" required placeholder="Nhập lại mật khẩu"></div>
+        <div id="passwordRecoveryFeedback" style="font-size:13px;line-height:1.55;margin:8px 0;"></div>
+        <button type="submit" class="primary-btn">Lưu mật khẩu mới</button>
       </form>
     </div>
   </div>
@@ -1550,14 +1560,81 @@
       if (outBtn) outBtn.style.display = user ? "inline-block" : "none";
     }
 
+    function showPasswordRecoveryPanel(message = "") {
+      const panel = document.getElementById("passwordRecoveryPanel");
+      const authModal = document.getElementById("authModal");
+      if (panel) panel.style.display = "block";
+      if (authModal) authModal.classList.add("open");
+      const feedback = document.getElementById("passwordRecoveryFeedback");
+      if (feedback && message) feedback.textContent = message;
+    }
+
     async function initializeSupabaseAuth() {
       try {
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          refreshAuthUI(session?.user || null);
+          if (event === "PASSWORD_RECOVERY") {
+            showPasswordRecoveryPanel("Liên kết hợp lệ. Hãy đặt mật khẩu mới.");
+          }
+        });
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
         refreshAuthUI(data.session?.user || null);
-        supabaseClient.auth.onAuthStateChange((_event, session) => refreshAuthUI(session?.user || null));
+        if (new URLSearchParams(window.location.search).has("recovery") && data.session) {
+          showPasswordRecoveryPanel("Phiên khôi phục đã được xác nhận. Hãy đặt mật khẩu mới.");
+        }
       } catch (error) {
         updateSyncBar("Không khởi tạo được xác thực Supabase: " + (error.message || "Lỗi kết nối"));
+      }
+    }
+
+    async function sendPasswordRecovery() {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) {
+        setAuthFeedback("Vui lòng nhập email tài khoản trước khi chọn Quên mật khẩu.", true);
+        return;
+      }
+      const btn = document.getElementById("forgotPasswordBtn");
+      btn.disabled = true;
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: "https://tayquymi.github.io/bach-danh-thanh-giam-test/?recovery=1"
+        });
+        if (error) throw error;
+        setAuthFeedback("Đã gửi email đặt lại mật khẩu. Mở link mới nhất trong Gmail để tiếp tục.", false);
+      } catch (error) {
+        setAuthFeedback(error.message || "Không gửi được email đặt lại mật khẩu.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveRecoveredPassword(event) {
+      event.preventDefault();
+      const password = document.getElementById("newAuthPassword").value;
+      const confirmation = document.getElementById("confirmAuthPassword").value;
+      const feedback = document.getElementById("passwordRecoveryFeedback");
+      if (password.length < 6) {
+        feedback.textContent = "Mật khẩu phải có ít nhất 6 ký tự.";
+        feedback.style.color = "var(--crimson)";
+        return;
+      }
+      if (password !== confirmation) {
+        feedback.textContent = "Hai mật khẩu chưa trùng khớp.";
+        feedback.style.color = "var(--crimson)";
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) throw error;
+        feedback.textContent = "Đã đổi mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.";
+        feedback.style.color = "var(--jade)";
+        document.getElementById("authPassword").value = "";
+        document.getElementById("newAuthPassword").value = "";
+        document.getElementById("confirmAuthPassword").value = "";
+      } catch (error) {
+        feedback.textContent = error.message || "Không thể cập nhật mật khẩu.";
+        feedback.style.color = "var(--crimson)";
       }
     }
 
@@ -1597,8 +1674,7 @@
         if (error) throw error;
         refreshAuthUI(data.user);
         setAuthFeedback("Đăng nhập thành công.");
-        setTimeout(() => document.getElementById("authModal").classList.remove("open"), 500);
-      } catch (error) {
+        setTimeout(() => document.getElementById("authModal").classList.remove("open"), 500);      } catch (error) {
         setAuthFeedback(error.message || "Đăng nhập không thành công.", true);
       } finally {
         btn.disabled = false;
@@ -1997,8 +2073,7 @@
       document.getElementById("deleteTargetSnapshot").innerHTML = `
         <strong>Hồ sơ cần xóa:</strong> ${escapeHtml(record.code || "NO. ---")} · <strong>${escapeHtml(record.name)}</strong> ${record.hanzi ? `(${escapeHtml(record.hanzi)})` : ""}<br/>
         <strong>Chủ danh hiện tại:</strong> ${escapeHtml(record.owner || "Chưa rõ")}
-      `;
-      document.getElementById("delContactInput").value = "";
+      `;      document.getElementById("delContactInput").value = "";
       document.getElementById("delReasonInput").value = "";
       document.getElementById("deleteRequestModal").classList.add("open");
     }
@@ -2397,7 +2472,6 @@
       const top = hits.slice(0, 4).map(
         (h) => `<li><strong>${escapeHtml(h.draftName)}</strong> → khớp <strong>${escapeHtml(h.rec.name)}</strong> (${escapeHtml(h.res.label)}) — Chủ danh: ${escapeHtml(h.rec.owner)}</li>`
       ).join("");
-
       box.innerHTML = `<div style="background: var(--amber-bg); border: 1px solid #e3b26b; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; color: var(--amber);">
         <strong>⚠ Cảnh báo tương đồng / trùng lặp (${hits.length}):</strong>
         <ul style="margin: 4px 0 0 16px; padding: 0;">${top}</ul>
@@ -2797,8 +2871,7 @@
           </div>
           <div class="catalog-side">
             <span class="pill pill-group">${escapeHtml(catLabel)}</span>
-            <span class="pill ${item.exclusiveStatus === "Đã độc quyền" ? "pill-ok" : "pill-warn"}">
-              ${escapeHtml(item.exclusiveStatus || "Chưa độc quyền")}
+            <span class="pill ${item.exclusiveStatus === "Đã độc quyền" ? "pill-ok" : "pill-warn"}">              ${escapeHtml(item.exclusiveStatus || "Chưa độc quyền")}
             </span>
             <div class="item-actions">
               <button type="button" class="action-btn req-edit-btn" title="Sửa trực tiếp và gửi yêu cầu">✎ Yêu cầu sửa</button>
@@ -2891,6 +2964,8 @@
       document.getElementById("authSignUpBtn").addEventListener("click", signUpMember);
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
+      document.getElementById("forgotPasswordBtn").addEventListener("click", sendPasswordRecovery);
+      document.getElementById("passwordRecoveryForm").addEventListener("submit", saveRecoveredPassword);
       initializeSupabaseAuth();
       setDefaultCreatedDateInput();
       setupCategoryFormMode();

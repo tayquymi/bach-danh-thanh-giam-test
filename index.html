@@ -3047,7 +3047,7 @@
 
       let query = supabaseClient
         .from("name_records")
-        .select("id,catalog_code,category,owner_name,owner_facebook_url,established_at,usage_evidence_url,official_exclusivity_status,exclusivity_evidence_url,origin_notes,created_at,name_items(han_viet,hanzi,sort_order)", { count: "exact" })
+        .select("id,catalog_code,category,owner_name,owner_facebook_url,established_at,usage_evidence_url,official_exclusivity_status,exclusivity_evidence_url,origin_notes,created_at", { count: "exact" })
         .eq("publication_status", "published")
         .order("catalog_code", { ascending: true })
         .range(from, to);
@@ -3068,9 +3068,31 @@
         return false;
       }
 
+      const rows = data || [];
+      const recordIds = rows.map(row => row.id).filter(Boolean);
+      let itemsByRecord = {};
+      if (recordIds.length) {
+        const itemsResult = await supabaseClient
+          .from("name_items")
+          .select("record_id,han_viet,hanzi,sort_order")
+          .in("record_id", recordIds)
+          .order("sort_order", { ascending: true });
+        if (token !== catalogLoadToken) return;
+        if (itemsResult.error) {
+          catalogDataSource = "fallback";
+          updateSyncBar("Đọc được danh sách danh tự nhưng chưa đọc được chi tiết: " + itemsResult.error.message);
+          if (counterEl) counterEl.textContent = "Chưa tải được chi tiết danh tự từ Supabase.";
+          return false;
+        }
+        for (const item of (itemsResult.data || [])) {
+          if (!itemsByRecord[item.record_id]) itemsByRecord[item.record_id] = [];
+          itemsByRecord[item.record_id].push(item);
+        }
+      }
+
       catalogDataSource = "supabase";
       catalogTotalCount = count || 0;
-      records = (data || []).map(mapSupabaseNameRecord);
+      records = rows.map(row => mapSupabaseNameRecord({ ...row, name_items: itemsByRecord[row.id] || [] }));
       refreshStats();
       updateSyncBar("Đã kết nối Supabase · Đang hiển thị danh tự đã công bố.");
       return true;

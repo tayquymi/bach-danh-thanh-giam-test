@@ -1,0 +1,3088 @@
+
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bách Danh Thanh Giám — Tra cứu & Đăng ký Danh tự</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Serif+SC:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper-bg: #f6efe2;
+      --paper-card: #fbf6ec;
+      --paper-warm: #efe4ce;
+      --paper-border: #d8c39e;
+      --ink-main: #2a1d17;
+      --ink-muted: #695446;
+      --crimson: #8f1d1d;
+      --crimson-dark: #631111;
+      --gold: #b88a2d;
+      --gold-soft: #ead49e;
+      --jade: #1e6b52;
+      --jade-bg: #e3f2ed;
+      --amber: #9a5b13;
+      --amber-bg: #fdf1df;
+      --rose-bg: #fdeaea;
+      --shadow-card: 0 10px 28px rgba(56, 30, 16, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--ink-main);
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(143, 29, 29, 0.06), transparent 32%),
+        radial-gradient(circle at 88% 14%, rgba(184, 138, 45, 0.09), transparent 36%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(120, 86, 52, 0.025) 0px,
+          rgba(120, 86, 52, 0.025) 1px,
+          transparent 1px,
+          transparent 28px
+        );
+      padding-bottom: 56px;
+    }
+
+    .top-fretwork {
+      height: 12px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--crimson) 0px,
+          var(--crimson) 18px,
+          var(--gold) 18px,
+          var(--gold) 22px,
+          var(--crimson-dark) 22px,
+          var(--crimson-dark) 40px,
+          var(--gold) 40px,
+          var(--gold) 44px
+        );
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 0;
+    }
+
+    .palace-roof-wrap {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto -6px;
+      line-height: 0;
+      opacity: 0.95;
+    }
+
+    .palace-roof-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hero-frame {
+      position: relative;
+      background: var(--paper-card);
+      border: 2px solid var(--crimson);
+      outline: 4px solid var(--gold-soft);
+      outline-offset: -7px;
+      border-radius: 14px;
+      padding: 24px 22px 22px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+    }
+
+    .hero-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .seal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--crimson);
+      color: var(--crimson);
+      font-family: 'Noto Serif SC', serif;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(143, 29, 29, 0.05);
+    }
+
+    .config-btn {
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      color: var(--ink-main);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .config-btn:hover {
+      background: var(--crimson);
+      color: #fff;
+      border-color: var(--crimson);
+    }
+
+    .ornament-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--gold);
+      font-size: 14px;
+      margin: 4px 0 8px;
+    }
+
+    .ornament-divider::before,
+    .ornament-divider::after {
+      content: "";
+      flex: 1;
+      max-width: 140px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--crimson-dark);
+      line-height: 1.15;
+    }
+
+    .hero-hanzi {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(20px, 3.2vw, 26px);
+      color: var(--gold);
+      margin: 4px 0 6px;
+      letter-spacing: 0.16em;
+    }
+
+    .hero-sub {
+      margin: 0 auto 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--crimson);
+      max-width: 680px;
+    }
+
+    .crimson-rule {
+      width: 120px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+      margin: 0 auto 12px;
+    }
+
+    .hero-desc {
+      margin: 0 auto;
+      max-width: 640px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-card {
+      background: var(--paper-card);
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(56, 30, 16, 0.04);
+    }
+
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--crimson);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .sync-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(239, 228, 206, 0.65);
+      border: 1px dashed var(--paper-border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .sync-status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--jade);
+      margin-right: 6px;
+    }
+
+    .sync-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: var(--paper-card);
+      border: 1px solid var(--paper-border);
+      color: var(--ink-main);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .mini-btn.active-mode {
+      background: var(--crimson);
+      color: #fff8eb;
+      border-color: var(--crimson);
+    }
+
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+      background: var(--paper-warm);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--paper-border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--crimson);
+      color: #fff8eb;
+      box-shadow: 0 3px 10px rgba(143, 29, 29, 0.25);
+    }
+
+    .panel {
+      display: none;
+      margin-top: 16px;
+      background: var(--paper-card);
+      border: 1px solid var(--paper-border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .notice-doc {
+      line-height: 1.7;
+      font-size: 14px;
+      color: var(--ink-main);
+    }
+
+    .notice-doc-banner {
+      text-align: center;
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      margin-bottom: 16px;
+    }
+
+    .notice-doc-heading {
+      margin: 0 0 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--crimson-dark);
+      letter-spacing: 0.02em;
+    }
+
+    .notice-doc-lead {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .notice-chapter {
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background: #fffdf9;
+    }
+
+    .notice-chapter-title {
+      margin: 0 0 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--crimson);
+    }
+
+    .notice-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .notice-list > li {
+      margin-bottom: 8px;
+    }
+
+    .notice-list > li:last-child {
+      margin-bottom: 0;
+    }
+
+    .notice-sublist {
+      margin: 6px 0 2px;
+      padding-left: 18px;
+      list-style-type: circle;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+    }
+
+    .notice-sublist li {
+      margin-bottom: 5px;
+    }
+
+    .notice-sub-label {
+      display: block;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin-bottom: 2px;
+    }
+
+    .notice-closing {
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 4px;
+    }
+
+    .notice-closing p {
+      margin: 0 0 10px;
+    }
+
+    .notice-sign {
+      margin: 12px 0 0;
+      font-weight: 700;
+      color: var(--crimson-dark);
+      text-align: right;
+    }
+
+    .notice-cta-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .section-head {
+      margin-bottom: 16px;
+    }
+
+    .section-hanzi {
+      font-family: 'Noto Serif SC', serif;
+      color: var(--crimson);
+      font-size: 20px;
+      margin-right: 6px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink-main);
+      display: inline;
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink-main);
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .field-label-row .field-label {
+      margin-bottom: 0;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .req {
+      color: var(--crimson);
+    }
+
+    .input-control,
+    .textarea-control,
+    .select-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--paper-border);
+      background: #fffdf9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      color: var(--ink-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus,
+    .textarea-control:focus,
+    .select-control:focus {
+      outline: none;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(143, 29, 29, 0.1);
+    }
+
+    .textarea-control {
+      min-height: 100px;
+      line-height: 1.65;
+      resize: vertical;
+    }
+
+    .textarea-control.spaced-lines {
+      line-height: 2.35;
+    }
+
+    .proof-box {
+      background: var(--paper-warm);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 8px;
+    }
+
+    .note-display {
+      white-space: pre-line;
+      line-height: 1.75;
+    }
+
+    .group-box {
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .member-pair-card {
+      background: #fffdf9;
+      border: 1px solid var(--paper-border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .member-pair-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--crimson-dark);
+    }
+
+    .remove-pair-btn {
+      background: var(--rose-bg);
+      border: 1px solid #e2b4b4;
+      color: var(--crimson);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-more-btn {
+      background: var(--paper-card);
+      border: 1.5px dashed var(--crimson);
+      color: var(--crimson-dark);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 2px;
+      transition: background 0.15s ease;
+    }
+
+    .add-more-btn:hover {
+      background: #fffdf9;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+      color: #fff9ee;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(143, 29, 29, 0.22);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.95;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .rules-box {
+      margin-top: 18px;
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .rules-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--crimson-dark);
+    }
+
+    .rule-item {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+
+    .rule-badge {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    .result-section {
+      margin-top: 18px;
+    }
+
+    .level-group {
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #fffdf9;
+    }
+
+    .level-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .match-card {
+      border-top: 1px dashed var(--paper-border);
+      padding: 9px 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .match-card:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pill-ok {
+      background: var(--jade-bg);
+      color: var(--jade);
+    }
+
+    .pill-warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .pill-alert {
+      background: var(--rose-bg);
+      color: var(--crimson);
+    }
+
+    .pill-group {
+      background: #efe6d5;
+      color: var(--crimson-dark);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .catalog-item {
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      background: #fffdf9;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .catalog-code {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+
+    .catalog-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-main);
+      margin: 2px 0;
+    }
+
+    .catalog-hanzi {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 15px;
+      color: var(--crimson);
+    }
+
+    .catalog-meta {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      line-height: 1.65;
+    }
+
+    .catalog-side {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .action-btn {
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      color: var(--ink-main);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .action-btn.delete-btn:hover {
+      background: var(--rose-bg);
+      border-color: var(--crimson);
+      color: var(--crimson-dark);
+    }
+
+    .fb-link {
+      color: var(--crimson);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .pagination-wrap {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--paper-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .page-nav-btn,
+    .page-num-btn {
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      color: var(--ink-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .page-nav-btn:hover:not(:disabled),
+    .page-num-btn:hover:not(:disabled) {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: #fffdf9;
+    }
+
+    .page-num-btn.active {
+      background: var(--crimson);
+      color: #fff8eb;
+      border-color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .page-nav-btn:disabled,
+    .page-num-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .page-ellipsis {
+      padding: 0 4px;
+      color: var(--ink-muted);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      user-select: none;
+    }
+
+    .tools-box {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--paper-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .site-footer {
+      margin-top: 26px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--crimson-dark);
+    }
+
+    .footer-slogan {
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 18, 10, 0.55);
+      z-index: 99;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--paper-card);
+      border: 2px solid var(--crimson);
+      border-radius: 14px;
+      max-width: 580px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .summary-snapshot {
+      background: var(--paper-warm);
+      border: 1px solid var(--paper-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      line-height: 1.55;
+    }
+
+    .verify-notice-body {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-main);
+    }
+
+    .verify-notice-body p {
+      margin: 0 0 10px;
+    }
+
+    .verify-notice-highlight {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--amber-bg);
+      border: 1px solid #e3b26b;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    @media (max-width: 780px) {
+      .tabs-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .tabs-nav {
+        grid-template-columns: 1fr;
+      }
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+      .catalog-item {
+        flex-direction: column;
+      }
+      .catalog-side {
+        align-items: flex-start;
+      }
+      .item-actions {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-fretwork"></div>
+
+  <div class="container">
+    <div class="palace-roof-wrap" aria-hidden="true">
+      <svg viewBox="0 0 800 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M40 78C130 74 200 50 255 24H545C600 50 670 74 760 78L775 86H25L40 78Z" fill="#8f1d1d" stroke="#b88a2d" stroke-width="2"/>
+        <path d="M235 24C295 20 350 12 400 6C450 12 505 20 565 24H235Z" fill="#631111" stroke="#d4a843" stroke-width="2"/>
+        <circle cx="400" cy="6" r="5" fill="#d4a843"/>
+        <path d="M25 86C18 76 16 68 22 62C28 68 34 74 40 78" stroke="#b88a2d" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M775 86C782 76 784 68 778 62C772 68 766 74 760 78" stroke="#b88a2d" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <header class="hero-frame">
+      <div class="hero-top-bar">
+        <span class="seal-badge">典藏 · 百名清鉴</span>
+        <span>GHA · BÁCH DANH THANH GIÁM</span>
+        <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;"><span id="authStatusText" style="font-size:12px;color:var(--ink-muted);">Chưa đăng nhập</span><button type="button" class="config-btn" id="authOpenBtn">Đăng nhập / Đăng ký</button><button type="button" class="config-btn" id="authSignOutBtn" style="display:none;">Đăng xuất</button><button type="button" class="config-btn" id="openConfigBtn" style="display:none;">⚙ Cấu hình Sheets</button></div>
+      </div>
+
+      <div class="ornament-divider">✦ 名 籍 ✦</div>
+      <h1 class="hero-title">BÁCH DANH THANH GIÁM</h1>
+      <div class="hero-hanzi">百 名 清 鉴</div>
+      <p class="hero-sub">Bách danh lưu tự · Tra cứu hữu danh · Minh định chủ danh</p>
+      <div class="crimson-rule"></div>
+      <p class="hero-desc">
+        Nơi lưu danh tự, ghi nhận chủ danh và tra cứu những danh xưng đã được đăng ký — hỗ trợ đối chiếu trùng lặp và tiếp nhận hồ sơ trực tuyến.
+      </p>
+    </header>
+
+    <section class="stats-grid" aria-label="Thống kê bách danh">
+      <div class="stat-card">
+        <div class="stat-value" id="statTotalCount">0</div>
+        <div class="stat-label">Danh tự ghi nhận</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">GHA</div>
+        <div class="stat-label">Bách danh các</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">∞</div>
+        <div class="stat-label">Lưu danh lâu dài</div>
+      </div>
+    </section>
+
+    <div class="sync-bar">
+      <div>
+        <span class="sync-status-dot" id="syncDot"></span>
+        <span id="syncText">Sẵn sàng tra cứu và đăng ký danh tự.</span>
+      </div>
+      <div class="sync-actions">
+        <button type="button" class="mini-btn" id="refreshSheetsBtn" style="display:none;">↻ Đồng bộ Sheets</button>
+        <button type="button" class="mini-btn" id="clearCacheBtn">🗑 Xóa Cache</button>
+      </div>
+    </div>
+
+    <nav class="tabs-nav" aria-label="Chức năng chính">
+      <button type="button" class="tab-btn active" data-tab="notice">Lưu ý sử dụng</button>
+      <button type="button" class="tab-btn" data-tab="search">Tra cứu danh tự</button>
+      <button type="button" class="tab-btn" data-tab="register">Đăng ký danh tự</button>
+      <button type="button" class="tab-btn" data-tab="catalog">Bách danh lục</button>
+    </nav>
+
+    <section class="panel active" id="panel-notice">
+      <div class="notice-doc">
+        <div class="notice-doc-banner">
+          <h2 class="notice-doc-heading">LƯU Ý SỬ DỤNG WEBSITE BÁCH DANH THANH GIÁM</h2>
+          <p class="notice-doc-lead">
+            Nhằm đảm bảo việc tra cứu, đăng ký và lưu trữ danh tự được minh bạch, thống nhất, người sử dụng vui lòng đọc kỹ những lưu ý dưới đây trước khi tiến hành đăng ký.
+          </p>
+        </div>
+
+        <div class="notice-chapter">
+          <h3 class="notice-chapter-title">I. Về chức năng của website</h3>
+          <ul class="notice-list">
+            <li>Website đóng vai trò là công cụ tra cứu tham khảo và lưu trữ danh tự minh bạch, giúp người dùng chủ động kiểm tra thông tin trước khi đặt hoặc chốt tên.</li>
+            <li>Kết quả “Chưa thấy trên web” được hiểu là danh tự hiện chưa xuất hiện trong dữ liệu đã lưu trữ trên hệ thống Bách Danh Thanh Giám, không đồng nghĩa tuyệt đối với việc danh tự đó chưa từng được bất kỳ ai sử dụng.</li>
+            <li>Người dùng vẫn cần chủ động đối chiếu thêm thông tin trên Facebook, tại các Phường hoặc trong những nhóm sinh hoạt có liên quan để hạn chế tối đa trường hợp trùng lặp, tranh chấp.</li>
+            <li>Việc tra cứu trên website mang tính chất tham khảo và không thay thế hoàn toàn cho quá trình xác minh độc quyền thực tế.</li>
+          </ul>
+        </div>
+
+        <div class="notice-chapter">
+          <h3 class="notice-chapter-title">II. Quy trình kiểm tra và đăng ký độc quyền</h3>
+          <p style="margin: 0 0 10px; color: var(--ink-muted); font-size: 13.5px;">
+            Để đảm bảo tính minh bạch và hạn chế tranh chấp về danh tự, người dùng vui lòng thực hiện theo đúng trình tự sau:
+          </p>
+          <ul class="notice-list">
+            <li>
+              <span class="notice-sub-label">Kiểm tra trên thanh tìm kiếm Facebook</span>
+              <ul class="notice-sublist">
+                <li>Tìm kiếm danh tự dự định đăng ký trên Facebook để kiểm tra xem đã có cá nhân hoặc tập thể nào sử dụng hay chưa.</li>
+              </ul>
+            </li>
+            <li>
+              <span class="notice-sub-label">Kiểm tra tại các Phường</span>
+              <ul class="notice-sublist">
+                <li>Tiến hành đối chiếu danh tự tại các Phường có liên quan nhằm xác minh tình trạng sử dụng và hạn chế khả năng trùng lặp.</li>
+              </ul>
+            </li>
+            <li>
+              <span class="notice-sub-label">Đăng Top độc quyền</span>
+              <ul class="notice-sublist">
+                <li>Sau khi hoàn tất các bước kiểm tra, tiến hành đăng Top độc quyền danh tự theo quy định. Đây là bước xác lập thời điểm công bố yêu cầu độc quyền.</li>
+              </ul>
+            </li>
+            <li>
+              <span class="notice-sub-label">Đăng ký danh tự trên website</span>
+              <ul class="notice-sublist">
+                <li>Sau khi Top độc quyền có hiệu lực, truy cập website Bách Danh Thanh Giám và tiến hành đăng ký, lưu trữ danh tự theo hướng dẫn.</li>
+              </ul>
+            </li>
+            <li>
+              <span class="notice-sub-label">Tải minh chứng độc quyền</span>
+              <ul class="notice-sublist">
+                <li>Đính kèm hình ảnh hoặc đường dẫn minh chứng Top độc quyền đã được đăng tải và có hiệu lực để đội ngũ quản lý tiến hành đối chiếu thông tin.</li>
+              </ul>
+            </li>
+            <li>
+              <span class="notice-sub-label">Hoàn tất đăng ký</span>
+              <ul class="notice-sublist">
+                <li>Kiểm tra lại toàn bộ thông tin đã cung cấp và hoàn tất quá trình đăng ký danh tự trên hệ thống.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="notice-chapter">
+          <h3 class="notice-chapter-title">III. Một số lưu ý quan trọng</h3>
+          <ul class="notice-list">
+            <li>Vui lòng cung cấp thông tin chính xác, đầy đủ và có minh chứng rõ ràng khi đăng ký danh tự.</li>
+            <li>Không sử dụng kết quả tra cứu trên website làm căn cứ duy nhất để khẳng định quyền độc quyền đối với một danh tự.</li>
+            <li>Trong trường hợp phát hiện thông tin trùng lặp, sai lệch hoặc có tranh chấp, vui lòng liên hệ đội ngũ quản lý để được kiểm tra và hỗ trợ xử lý.</li>
+            <li>Đội ngũ quản lý có quyền yêu cầu bổ sung minh chứng hoặc từ chối những đăng ký không đáp ứng yêu cầu xác minh.</li>
+          </ul>
+        </div>
+
+        <div class="notice-closing">
+          <p>
+            <strong>Lời cuối:</strong> Bách Danh Thanh Giám hướng đến việc xây dựng một hệ thống lưu trữ danh tự có tổ chức, minh bạch và thuận tiện cho cộng đồng. Mong rằng mỗi người dùng sẽ chủ động thực hiện đúng quy trình, tôn trọng danh tự của nhau và cùng góp phần xây dựng một môi trường sinh hoạt văn minh.
+          </p>
+          <p class="notice-sign">Trân trọng, Đội ngũ quản lý Bách Danh Thanh Giám.</p>
+        </div>
+
+        <div class="notice-cta-row">
+          <button type="button" class="mini-btn" id="goSearchFromNoticeBtn" style="padding: 8px 14px;">🔍 Tra cứu danh tự</button>
+          <button type="button" class="primary-btn" id="goRegisterFromNoticeBtn" style="width: auto; padding: 8px 18px;">📜 Chuyển tới Đăng ký danh tự</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-search">
+      <div class="section-head">
+        <span class="section-hanzi">寻 名 ·</span>
+        <h2 class="section-title">Tìm kiếm danh tự &amp; chủ danh</h2>
+        <p class="section-sub">Nhập danh tự Hán Việt, tên thuộc tên đôi / bộ tập thể hoặc tên chủ danh để đối chiếu trùng lặp theo 4 mức độ quy chuẩn.</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="searchInput">Danh tự hoặc chủ danh cần tra cứu</label>
+        <input
+          type="text"
+          id="searchInput"
+          class="input-control"
+          placeholder="Ví dụ: Lôi Thừa Ân, Hoài Ngọc Mai, Tây Quý Mi..."
+        />
+      </div>
+
+      <button type="button" class="primary-btn" id="searchBtn">🔍 Tra cứu danh tự ngay</button>
+
+      <div id="searchResults" class="result-section"></div>
+
+      <div class="rules-box">
+        <h3 class="rules-title">Quy chuẩn phân loại trùng lặp (4 mức độ)</h3>
+        <div class="rule-item"><span class="rule-badge">Mức 1</span><span><strong>Trùng hoàn toàn:</strong> Cùng toàn bộ thành tố và thứ tự sắp xếp (2/2, 3/3, 4/4).</span></div>
+        <div class="rule-item"><span class="rule-badge">Mức 2</span><span><strong>Đảo vị trí:</strong> Trùng trọn vẹn các thành tố nhưng đảo thứ tự (ví dụ: <em>Hoài Ngọc Mai</em> ↔ <em>Miễn Mai Hoài</em>).</span></div>
+        <div class="rule-item"><span class="rule-badge">Mức 3</span><span><strong>Trùng một phần lớn:</strong> Trùng 2/3 hoặc 3/4 thành tố.</span></div>
+        <div class="rule-item"><span class="rule-badge">Mức 4</span><span><strong>Trùng cụm 2/2 trong tên dài hơn:</strong> Chứa trọn cụm 2 thành tố của một danh tự khác.</span></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-register">
+      <div class="section-head">
+        <span class="section-hanzi">录 名 ·</span>
+        <h2 class="section-title">Đăng ký danh tự</h2>
+        <p class="section-sub">Điền thông tin danh tự muốn đăng ký. Hồ sơ sẽ được gửi vào hệ thống để quản trị viên xét duyệt; chỉ hồ sơ được duyệt mới xuất hiện trong Bách danh lục.</p>
+      </div>
+
+      <form id="registerForm">
+        <div class="field-group">
+          <label class="field-label" for="regCategory">Danh loại <span class="req">*</span></label>
+          <select id="regCategory" class="select-control">
+            <option value="Cá nhân">Cá nhân</option>
+            <option value="Tên đôi">Tên đôi</option>
+            <option value="Tập thể">Tập thể</option>
+          </select>
+        </div>
+
+        <div class="group-box" id="multiNameBox" style="display: none;">
+          <div class="field-hint" id="multiNameHint" style="margin-top: 0; margin-bottom: 10px; font-weight: 600; color: var(--crimson-dark);"></div>
+          <div id="multiNamePairsContainer"></div>
+          <button type="button" class="add-more-btn" id="addMoreNameBtn" style="display: none;">+ thêm mới</button>
+          <div id="liveConflictBox" style="margin-top: 8px;"></div>
+        </div>
+
+        <div id="singleNameBox">
+          <div class="field-group">
+            <label class="field-label" for="regName">Danh tự Hán Việt <span class="req">*</span></label>
+            <input type="text" id="regName" class="input-control" placeholder="Ví dụ: Lôi Thừa Ân hoặc Tây Quý Mi" />
+            <div id="liveConflictBoxSingle" style="margin-top: 8px;"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="regHanzi">Hán tự</label>
+            <input type="text" id="regHanzi" class="input-control" placeholder="Ví dụ: 西貴麋 (có thể để trống nếu chưa giải nghĩa)" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regOwner">Chủ danh <span class="req">*</span></label>
+          <input type="text" id="regOwner" class="input-control" placeholder="Tên hoặc bút danh chủ sở hữu" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regFb">Duyên kết / Link Facebook chủ danh <span class="req">*</span></label>
+          <input type="url" id="regFb" class="input-control" placeholder="https://facebook.com/..." required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regCreatedDate">Khai lập</label>
+          <input type="date" id="regCreatedDate" class="input-control" />
+          <div class="field-hint">Mặc định lấy ngày hôm nay; bạn có thể chọn lại ngày khác để khớp cột Khai lập trên Google Sheets.</div>
+
+          <div class="proof-box">
+            <label class="field-label" for="regUsageProofLink" style="margin-bottom: 6px;">Link bằng chứng bắt đầu sử dụng danh tự</label>
+            <input type="url" id="regUsageProofLink" class="input-control" placeholder="https://..." />
+            <div class="field-hint">Dán đường dẫn bài viết/hình ảnh chứng minh thời điểm bắt đầu sử dụng danh tự (tùy chọn).</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regExclusive">Danh trạng / Trạng thái độc quyền</label>
+          <select id="regExclusive" class="select-control">
+            <option value="Chưa độc quyền">Chưa độc quyền</option>
+            <option value="Đã độc quyền">Đã độc quyền</option>
+          </select>
+
+          <div class="proof-box" id="regProofBox" style="display: none;">
+            <label class="field-label" for="regProofLink" style="margin-bottom: 6px;">Link bằng chứng độc quyền <span class="req">*</span></label>
+            <input type="url" id="regProofLink" class="input-control" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="regNote">Lưu ký / Ghi chú xuất xứ danh tự</label>
+            <button type="button" class="mini-btn" id="toggleLineSpacingBtn">↕ Cách dòng: Tắt</button>
+          </div>
+          <textarea id="regNote" class="textarea-control" placeholder="Ý nghĩa, nguồn gốc, ngày độc quyền hoặc ghi chú tặng/chuyển nhượng..."></textarea>
+          <div class="field-hint">Bấm <strong>Cách dòng</strong> để tăng khoảng cách giữa các dòng chữ khi soạn hoặc đọc cho đỡ díu dít.</div>
+        </div>
+
+        <button type="submit" class="primary-btn" id="submitRegBtn">📜 Lập hồ sơ lưu danh</button>
+      </form>
+
+      <div id="registerFeedback" style="margin-top: 12px;"></div>
+    </section>
+
+    <section class="panel" id="panel-catalog">
+      <div class="section-head" id="catalogSectionHead">
+        <span class="section-hanzi">名 籍 ·</span>
+        <h2 class="section-title">Bách danh lục</h2>
+        <p class="section-sub">Danh sách danh tự đã ghi nhận — hiển thị 30 danh tự mỗi trang. Bấm <strong>✎ Yêu cầu sửa</strong> hoặc <strong>🗑 Yêu cầu xóa</strong> để gửi đề nghị tới đội ngũ quản trị. Chức năng này sẽ được chuyển sang Supabase ở giai đoạn tiếp theo.</p>
+      </div>
+
+      <div class="filter-row">
+        <input type="text" id="catalogFilterInput" class="input-control" placeholder="Lọc nhanh theo danh tự, chữ Hán, mã số hoặc chủ danh..." />
+        <select id="catalogCategoryFilter" class="select-control" style="min-width: 150px;">
+          <option value="ALL">Tất cả danh loại</option>
+          <option value="Cá nhân">Cá nhân</option>
+          <option value="Tên đôi">Tên đôi</option>
+          <option value="Tập thể">Tập thể</option>
+        </select>
+        <select id="catalogStatusFilter" class="select-control" style="min-width: 165px;">
+          <option value="ALL">Tất cả danh trạng</option>
+          <option value="Đã độc quyền">Đã độc quyền</option>
+          <option value="Chưa độc quyền">Chưa độc quyền</option>
+        </select>
+      </div>
+
+      <div id="catalogActionNotice" style="margin-bottom: 10px;"></div>
+      <div id="catalogCounterText" style="font-size: 13px; color: var(--ink-muted); margin-bottom: 10px;"></div>
+      <div id="catalogList"></div>
+
+      <nav class="pagination-wrap" id="paginationWrap" aria-label="Phân trang bách danh lục" style="display: none;"></nav>
+
+      <div class="tools-box">
+        <button type="button" class="mini-btn" id="exportJsonBtn">⬇ Xuất JSON</button>
+        <button type="button" class="mini-btn" id="exportCsvBtn">⬇ Xuất CSV</button>
+        <label class="mini-btn" style="cursor: pointer;">
+          ⬆ Nhập JSON
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" />
+        </label>
+        <button type="button" class="mini-btn" id="seedDemoBtn">⚡ Tạo 1.500 dữ liệu mẫu</button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-brand">BÁCH DANH THANH GIÁM</div>
+      <div class="footer-slogan">Danh hữu sở chủ · Tự hữu sở bách danh</div>
+    </footer>
+  </div>
+
+
+  <!-- Hộp đăng nhập / đăng ký Supabase -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <h3 id="authModalTitle" style="margin:0 0 8px;font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--crimson-dark);">Tài khoản thành viên</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);line-height:1.6;">Đăng nhập hoặc tạo tài khoản để gửi hồ sơ lưu danh và theo dõi quá trình xét duyệt.</p>
+      <form id="authForm">
+        <div class="field-group"><label class="field-label" for="authEmail">Email</label><input id="authEmail" class="input-control" type="email" autocomplete="email" required placeholder="email@example.com"></div>
+        <div class="field-group"><label class="field-label" for="authPassword">Mật khẩu</label><input id="authPassword" class="input-control" type="password" autocomplete="current-password" minlength="6" required placeholder="Tối thiểu 6 ký tự"></div>
+        <div id="authFeedback" style="font-size:13px;line-height:1.55;margin:8px 0;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">
+          <button type="button" class="mini-btn" id="closeAuthModalBtn">Đóng</button>
+          <button type="button" class="mini-btn" id="authSignUpBtn">Tạo tài khoản</button>
+          <button type="submit" class="primary-btn" id="authSignInBtn" style="width:auto;padding:8px 18px;">Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal thông báo quy trình xác thực sau khi gửi yêu cầu sửa / xóa -->
+  <div class="modal-backdrop" id="requestVerifyNoticeModal" role="dialog" aria-modal="true" aria-labelledby="requestVerifyNoticeTitle">
+    <div class="modal-card">
+      <h3 id="requestVerifyNoticeTitle" style="margin: 0 0 10px; font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--crimson-dark);">
+        THÔNG BÁO VỀ QUY TRÌNH XÁC THỰC YÊU CẦU
+      </h3>
+      <div class="verify-notice-body">
+        <p>
+          Sau khi gửi yêu cầu chỉnh sửa hoặc xóa danh tự trên hệ thống, quý người dùng vui lòng kiểm tra hộp thư Facebook của tài khoản đã đăng ký thông qua đường liên kết cung cấp trước đó.
+        </p>
+        <p>
+          Trong vòng 01 ngày kể từ thời điểm gửi yêu cầu, Admin sẽ chủ động gửi tin nhắn xác thực cuối cùng nhằm xác nhận chính chủ và hoàn tất thủ tục xét duyệt.
+        </p>
+        <p>
+          Kính mong quý người dùng chú ý kiểm tra tin nhắn, bao gồm cả mục tin nhắn chờ, để không bỏ lỡ yêu cầu xác thực từ đội ngũ quản trị.
+        </p>
+        <p class="verify-notice-highlight">
+          Lưu ý: Yêu cầu chỉnh sửa/xóa chỉ được tiến hành xét duyệt sau khi hoàn tất bước xác thực.
+        </p>
+      </div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+        <button type="button" class="primary-btn" id="acceptVerifyNoticeBtn" style="width: auto; padding: 8px 22px;">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal xác nhận hoàn tất hồ sơ trước khi lưu -->
+  <div class="modal-backdrop" id="confirmRegisterModal" role="dialog" aria-modal="true" aria-labelledby="confirmRegisterModalTitle">
+    <div class="modal-card">
+      <h3 id="confirmRegisterModalTitle" style="margin: 0 0 8px; font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--crimson-dark);">
+        Xác nhận hoàn tất hồ sơ
+      </h3>
+      <p style="margin: 0 0 12px; font-size: 13.5px; color: var(--ink-main); line-height: 1.6;">
+        Sau khi kiểm tra kỹ toàn bộ thông tin đã kê khai, nếu chắc chắn rằng các nội dung đăng ký đều chính xác và đầy đủ, vui lòng nhấn nút “Xác nhận” để hoàn tất quá trình lập hồ sơ lưu danh trên hệ thống Bách Danh Thanh Giám.
+      </p>
+      <div class="summary-snapshot" id="confirmRegisterSnapshot"></div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+        <button type="button" class="mini-btn" id="cancelConfirmRegisterBtn" style="padding: 8px 16px;">Hủy bỏ</button>
+        <button type="button" class="primary-btn" id="acceptConfirmRegisterBtn" style="width: auto; padding: 8px 20px;">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal cấu hình Sheets -->
+  <div class="modal-backdrop" id="configModal" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
+    <div class="modal-card">
+      <h3 id="configModalTitle" style="margin: 0 0 8px; font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--crimson-dark);">
+        Cấu hình liên kết Google Sheets (Apps Script)
+      </h3>
+      <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-muted);">
+        Dán đường link Web App kết thúc bằng <code>/exec</code> của bạn để đồng bộ dữ liệu trực tiếp với Google Sheets.
+      </p>
+      <input
+        type="url"
+        id="scriptUrlInput"
+        class="input-control"
+        placeholder="https://script.google.com/macros/s/.../exec"
+        style="margin-bottom: 14px;"
+      />
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="mini-btn" id="closeConfigBtn" style="padding: 8px 14px;">Đóng</button>
+        <button type="button" class="primary-btn" id="saveConfigBtn" style="width: auto; padding: 8px 18px;">Lưu &amp; Đồng bộ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal yêu cầu sửa trực tiếp giống form đăng ký + lý do + link bằng chứng -->
+  <div class="modal-backdrop" id="editRequestModal" role="dialog" aria-modal="true" aria-labelledby="editRequestModalTitle">
+    <div class="modal-card">
+      <h3 id="editRequestModalTitle" style="margin: 0 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--crimson-dark);">
+        Sửa thông tin &amp; gửi yêu cầu đăng
+      </h3>
+      <p style="margin: 0 0 12px; font-size: 13px; color: var(--ink-muted); line-height: 1.5;">
+        Chỉnh sửa trực tiếp nội dung bên dưới giống form đăng ký, ghi rõ <strong>lý do cần sửa</strong> rồi bấm <strong>Gửi yêu cầu đăng</strong>. Khi admin duyệt trên Sheets, hồ sơ sẽ tự động cập nhật theo bản đã sửa.
+      </p>
+
+      <form id="directEditRequestForm">
+        <div class="field-group">
+          <label class="field-label" for="reqEditCategory">Danh loại <span class="req">*</span></label>
+          <select id="reqEditCategory" class="select-control">
+            <option value="Cá nhân">Cá nhân</option>
+            <option value="Tên đôi">Tên đôi</option>
+            <option value="Tập thể">Tập thể</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reqEditName">Danh tự Hán Việt <span class="req">*</span></label>
+          <input type="text" id="reqEditName" class="input-control" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reqEditHanzi">Hán tự</label>
+          <input type="text" id="reqEditHanzi" class="input-control" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reqEditOwner">Chủ danh <span class="req">*</span></label>
+          <input type="text" id="reqEditOwner" class="input-control" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reqEditFb">Duyên kết / Link Facebook chủ danh <span class="req">*</span></label>
+          <input type="url" id="reqEditFb" class="input-control" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reqEditCreated">Khai lập</label>
+          <input type="date" id="reqEditCreated" class="input-control" />
+
+          <div class="proof-box">
+            <label class="field-label" for="reqEditUsageProofLink" style="margin-bottom: 6px;">Link bằng chứng bắt đầu sử dụng danh tự</label>
+            <input type="url" id="reqEditUsageProofLink" class="input-control" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reqEditExclusive">Danh trạng / Trạng thái độc quyền</label>
+          <select id="reqEditExclusive" class="select-control">
+            <option value="Chưa độc quyền">Chưa độc quyền</option>
+            <option value="Đã độc quyền">Đã độc quyền</option>
+          </select>
+
+          <div class="proof-box" id="reqEditProofBox" style="display: none;">
+            <label class="field-label" for="reqEditProofLink" style="margin-bottom: 6px;">Link bằng chứng độc quyền <span class="req">*</span></label>
+            <input type="url" id="reqEditProofLink" class="input-control" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reqEditNote">Lưu ký / Ghi chú xuất xứ danh tự</label>
+          <textarea id="reqEditNote" class="textarea-control"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reqEditReason">Lý do cần sửa <span class="req">*</span></label>
+          <textarea
+            id="reqEditReason"
+            class="textarea-control"
+            style="min-height: 80px;"
+            placeholder="Nêu rõ lý do cần chỉnh sửa để admin đối chiếu khi duyệt..."
+            required
+          ></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+          <button type="button" class="mini-btn" id="cancelEditRequestBtn" style="padding: 8px 14px;">Hủy</button>
+          <button type="submit" class="primary-btn" id="submitEditRequestBtn" style="width: auto; padding: 8px 18px;">Gửi yêu cầu đăng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal gửi yêu cầu xóa về Google Sheets -->
+  <div class="modal-backdrop" id="deleteRequestModal" role="dialog" aria-modal="true" aria-labelledby="deleteRequestModalTitle">
+    <div class="modal-card">
+      <h3 id="deleteRequestModalTitle" style="margin: 0 0 8px; font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--crimson-dark);">
+        Gửi yêu cầu xóa hồ sơ danh tự
+      </h3>
+      <div class="summary-snapshot" id="deleteTargetSnapshot"></div>
+
+      <form id="deleteRequestForm">
+        <div class="field-group">
+          <label class="field-label" for="delContactInput">Tên chủ sở hữu &amp; Link Facebook đối chiếu <span class="req">*</span></label>
+          <input type="text" id="delContactInput" class="input-control" placeholder="Ví dụ: Tây Quý Mi — https://facebook.com/..." required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="delReasonInput">Lý do cần xóa <span class="req">*</span></label>
+          <textarea id="delReasonInput" class="textarea-control" style="min-height: 80px;" placeholder="Nêu rõ lý do đề nghị xóa hồ sơ..." required></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+          <button type="button" class="mini-btn" id="cancelDeleteRequestBtn" style="padding: 8px 14px;">Hủy</button>
+          <button type="submit" class="primary-btn" id="submitDeleteRequestBtn" style="width: auto; padding: 8px 18px;">Gửi yêu cầu xóa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function bindTabNavigation() {
+      function activateTab(tabName) {
+        if (!tabName) return;
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".panel").forEach(function (panel) {
+          panel.classList.toggle("active", panel.id === "panel-" + tabName);
+        });
+      }
+
+      document.addEventListener("click", function (event) {
+        var btn = event.target.closest(".tab-btn");
+        if (!btn) return;
+        event.preventDefault();
+        activateTab(btn.getAttribute("data-tab"));
+      });
+
+      document.getElementById("goSearchFromNoticeBtn")?.addEventListener("click", function () {
+        activateTab("search");
+      });
+      document.getElementById("goRegisterFromNoticeBtn")?.addEventListener("click", function () {
+        activateTab("register");
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://piqxnmhjlkdjpwcejloa.supabase.com";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_O0h-e7c19x7SqCFzL-GMkg_j3jvU7q8";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwY-u55Rs-tGoooXV-X1bBiizPdiFxMYZnoOPB3lv45HafJ2xJueSa66Mk_5PiXSyWB/exec";
+    const STORAGE_KEY_RECORDS = "gha_bach_danh_records_v1";
+    const STORAGE_KEY_META = "gha_bach_danh_meta_v1";
+    const STORAGE_KEY_URL = "gha_bach_danh_script_url_v1";
+    const PAGE_SIZE = 30;
+    const DEBOUNCE_MS = 250;
+
+    let currentAuthUser = null;
+
+    function setAuthFeedback(message, isError = false) {
+      const el = document.getElementById("authFeedback");
+      if (el) {
+        el.textContent = message;
+        el.style.color = isError ? "var(--crimson)" : "var(--jade)";
+      }
+    }
+
+    function refreshAuthUI(user) {
+      currentAuthUser = user || null;
+      const status = document.getElementById("authStatusText");
+      const openBtn = document.getElementById("authOpenBtn");
+      const outBtn = document.getElementById("authSignOutBtn");
+      if (status) status.textContent = user ? `Đã đăng nhập: ${user.email || "thành viên"}` : "Chưa đăng nhập";
+      if (openBtn) openBtn.textContent = user ? "Tài khoản" : "Đăng nhập / Đăng ký";
+      if (outBtn) outBtn.style.display = user ? "inline-block" : "none";
+    }
+
+    async function initializeSupabaseAuth() {
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        refreshAuthUI(data.session?.user || null);
+        supabaseClient.auth.onAuthStateChange((_event, session) => refreshAuthUI(session?.user || null));
+      } catch (error) {
+        updateSyncBar("Không khởi tạo được xác thực Supabase: " + (error.message || "Lỗi kết nối"));
+      }
+    }
+
+    async function signUpMember() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || password.length < 6) {
+        setAuthFeedback("Vui lòng nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự.", true);
+        return;
+      }
+      const btn = document.getElementById("authSignUpBtn");
+      btn.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        if (error) throw error;
+        if (data.session) {
+          refreshAuthUI(data.session.user);
+          setAuthFeedback("Tạo tài khoản thành công. Bạn đã đăng nhập và có thể gửi hồ sơ.");
+        } else {
+          setAuthFeedback("Đã tạo tài khoản. Hãy mở email để xác nhận, sau đó quay lại đăng nhập.");
+        }
+      } catch (error) {
+        setAuthFeedback(error.message || "Không thể tạo tài khoản.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function signInMember(event) {
+      event.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const btn = document.getElementById("authSignInBtn");
+      btn.disabled = true;
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        refreshAuthUI(data.user);
+        setAuthFeedback("Đăng nhập thành công.");
+        setTimeout(() => document.getElementById("authModal").classList.remove("open"), 500);
+      } catch (error) {
+        setAuthFeedback(error.message || "Đăng nhập không thành công.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function signOutMember() {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        updateSyncBar("Đăng xuất chưa thành công: " + error.message);
+        return;
+      }
+      refreshAuthUI(null);
+      updateSyncBar("Đã đăng xuất khỏi tài khoản thành viên.");
+    }
+
+    async function submitRegistrationRequestToSupabase(payload) {
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) throw sessionError;
+      const user = sessionData.session?.user;
+      if (!user) throw new Error("Bạn cần đăng nhập tài khoản thành viên trước khi gửi hồ sơ.");
+
+      const parentPayload = {
+        applicant_id: user.id,
+        category: payload.categoryType,
+        owner_name: payload.owner,
+        owner_facebook_url: payload.fbLink,
+        established_at: payload.khaiLapDate || null,
+        usage_evidence_url: payload.usageProofVal || null,
+        declared_exclusivity_status: payload.exclusiveStatus,
+        exclusivity_evidence_url: payload.isExclusive ? (payload.proofVal || null) : null,
+        origin_notes: payload.note || null,
+        review_status: "pending",
+        submitted_at: new Date().toISOString()
+      };
+      const { data: requestRow, error: requestError } = await supabaseClient
+        .from("registration_requests")
+        .insert(parentPayload)
+        .select("id")
+        .single();
+      if (requestError) throw requestError;
+
+      const childRows = payload.entries.map((entry, index) => ({
+        request_id: requestRow.id,
+        han_viet: entry.name,
+        hanzi: entry.hanzi || null,
+        sort_order: index + 1
+      }));
+      const { error: itemsError } = await supabaseClient.from("request_items").insert(childRows);
+      if (itemsError) {
+        throw new Error("Hồ sơ đã tạo nhưng phần danh tự chi tiết chưa lưu được. Mã hồ sơ: " + requestRow.id + ". Chi tiết: " + itemsError.message);
+      }
+      return requestRow.id;
+    }
+
+    function getTodayIso() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function setDefaultCreatedDateInput() {
+      const el = document.getElementById("regCreatedDate");
+      if (el) el.value = getTodayIso();
+    }
+
+    function normalizeCategoryType(raw) {
+      const val = String(raw || "").trim();
+      if (val === "Tập thể" || val === "Danh tự tập thể") return "Tập thể";
+      if (val === "Tên đôi" || val === "Danh tự đôi") return "Tên đôi";
+      return "Cá nhân";
+    }
+
+    function isLinkedCategory(cat) {
+      const norm = normalizeCategoryType(cat);
+      return norm === "Tên đôi" || norm === "Tập thể";
+    }
+
+    const INITIAL_SEED_DATA = [
+      {
+        code: "NO. 001",
+        name: "Tây Quý Mi",
+        hanzi: "西貴麋",
+        owner: "Tây Quý Mi",
+        categoryType: "Cá nhân",
+        groupId: "",
+        groupMembers: [],
+        fbLink: "https://www.facebook.com/profile.php?id=6",
+        createdDate: "2026-11-19",
+        usageProof: "",
+        exclusiveStatus: "Chưa độc quyền",
+        exclusiveDate: "",
+        proof: "",
+        note: ""
+      },
+      {
+        code: "NO. 002",
+        name: "Miễn Mai Hoài",
+        hanzi: "免梅懷",
+        owner: "Tây Quý Mi",
+        categoryType: "Cá nhân",
+        groupId: "",
+        groupMembers: [],
+        fbLink: "https://www.facebook.com/profile.php?id=6",
+        createdDate: "2023-02-20",
+        usageProof: "",
+        exclusiveStatus: "Chưa độc quyền",
+        exclusiveDate: "",
+        proof: "",
+        note: ""
+      }
+    ];
+
+    let records = [...INITIAL_SEED_DATA];
+    let currentPage = 1;
+    let activeEditTarget = null;
+    let activeDeleteTarget = null;
+    let pendingRegistrationPayload = null;
+    let pendingCatalogNoticeHtml = "";
+
+    function safeStorageGet(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        localStorage.setItem(key, val);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function safeStorageRemove(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    function getScriptUrl() {
+      return safeStorageGet(STORAGE_KEY_URL) || DEFAULT_APPS_SCRIPT_URL;
+    }
+
+    function setScriptUrl(url) {
+      safeStorageSet(STORAGE_KEY_URL, (url || "").trim());
+    }
+
+    function extractProofAndCleanNote(rawProof, rawNote) {
+      let proof = String(rawProof || "").trim();
+      let note = String(rawNote || "");
+
+      if (!proof && note) {
+        const match = note.match(/(?:^|\n)\s*Minh chứng độc quyền:\s*(https?:\/\/\S+)/i);
+        if (match) {
+          proof = match[1].trim();
+          note = note
+            .replace(/(?:^|\n)\s*Minh chứng độc quyền:\s*https?:\/\/\S+/i, "")
+            .trim();
+        }
+      }
+
+      return { proof, note };
+    }
+
+    function hydrateRecord(row) {
+      const extracted = extractProofAndCleanNote(
+        row.proof || row["Bằng chứng độc quyền"] || row["Minh chứng độc quyền"] || "",
+        row.note || row["Lưu ký"] || ""
+      );
+      const usageProof = String(
+        row.usageProof || row["Bằng chứng khai lập"] || row["Bằng chứng sử dụng"] || ""
+      ).trim();
+
+      return {
+        ...row,
+        code: row.code || row["Danh thứ"] || "",
+        name: row.name || row["Danh tự Hán Việt"] || "",
+        hanzi: row.hanzi || row["Hán tự"] || "",
+        owner: row.owner || row["Chủ danh"] || "",
+        fbLink: row.fbLink || row["Duyên kết"] || "",
+        createdDate: row.createdDate || row["Khai lập"] || "",
+        usageProof,
+        exclusiveStatus: row.exclusiveStatus || row["Danh trạng"] || "Chưa độc quyền",
+        exclusiveDate: row.exclusiveDate || row["Nhập tịch"] || "",
+        categoryType: normalizeCategoryType(row.categoryType || row["Danh loại"] || row.category),
+        proof: extracted.proof,
+        note: extracted.note,
+        groupMembers: Array.isArray(row.groupMembers) ? row.groupMembers : []
+      };
+    }
+
+    function renderProofLinkHtml(proof) {
+      const clean = String(proof || "").trim();
+      if (!/^https?:\/\//i.test(clean)) return "";
+      return `· <a class="fb-link" href="${escapeAttr(clean)}" target="_blank" rel="noopener noreferrer">Bằng chứng độc quyền</a>`;
+    }
+
+    function renderUsageProofLinkHtml(usageProof) {
+      const clean = String(usageProof || "").trim();
+      if (!/^https?:\/\//i.test(clean)) return "";
+      return `· <a class="fb-link" href="${escapeAttr(clean)}" target="_blank" rel="noopener noreferrer">Bằng chứng khai lập</a>`;
+    }
+
+    function saveToCache(list) {
+      const updatedAt = new Date().toLocaleString("vi-VN");
+      const ok = safeStorageSet(STORAGE_KEY_RECORDS, JSON.stringify(list));
+      safeStorageSet(STORAGE_KEY_META, JSON.stringify({ updatedAt }));
+      if (ok) {
+        updateSyncBar(`Đã lưu cache (${list.length} danh tự) · Cập nhật: ${updatedAt}`);
+      } else {
+        updateSyncBar(`Đang giữ ${list.length} danh tự trong phiên làm việc hiện tại.`);
+      }
+    }
+
+    function loadFromCache() {
+      const raw = safeStorageGet(STORAGE_KEY_RECORDS);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const metaRaw = safeStorageGet(STORAGE_KEY_META);
+          const meta = metaRaw ? JSON.parse(metaRaw) : null;
+          return {
+            list: parsed.map(hydrateRecord),
+            timeLabel: meta && meta.updatedAt ? meta.updatedAt : "bộ nhớ đệm"
+          };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function updateSyncBar(message) {
+      const el = document.getElementById("syncText");
+      if (el) el.textContent = message;
+    }
+
+    function refreshStats() {
+      const totalEl = document.getElementById("statTotalCount");
+      if (totalEl) {
+        totalEl.textContent = records.length.toLocaleString("vi-VN");
+      }
+    }
+
+    function stripDiacritics(str) {
+      return (str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+    }
+
+    function showCatalogNotice(html) {
+      const el = document.getElementById("catalogActionNotice");
+      if (el) el.innerHTML = html;
+    }
+
+    function openRequestVerifyNotice(noticeHtml) {
+      pendingCatalogNoticeHtml = noticeHtml || "";
+      document.getElementById("requestVerifyNoticeModal").classList.add("open");
+    }
+
+    function closeRequestVerifyNotice() {
+      document.getElementById("requestVerifyNoticeModal").classList.remove("open");
+      if (pendingCatalogNoticeHtml) {
+        showCatalogNotice(pendingCatalogNoticeHtml);
+        pendingCatalogNoticeHtml = "";
+      }
+    }
+
+    function syncExclusiveProofUI(selectEl, boxEl, linkInputEl) {
+      const isExclusive = selectEl.value === "Đã độc quyền";
+      boxEl.style.display = isExclusive ? "block" : "none";
+      if (linkInputEl) {
+        linkInputEl.required = isExclusive;
+        if (!isExclusive) {
+          linkInputEl.value = "";
+        }
+      }
+    }
+
+    function openDirectEditRequestModal(record) {
+      activeEditTarget = record;
+
+      document.getElementById("reqEditCategory").value = normalizeCategoryType(record.categoryType);
+      document.getElementById("reqEditName").value = record.name || "";
+      document.getElementById("reqEditHanzi").value = record.hanzi || "";
+      document.getElementById("reqEditOwner").value = record.owner || "";
+      document.getElementById("reqEditFb").value = record.fbLink || "";
+      document.getElementById("reqEditCreated").value = (record.createdDate || "").slice(0, 10) || getTodayIso();
+      document.getElementById("reqEditUsageProofLink").value = record.usageProof || "";
+      document.getElementById("reqEditExclusive").value = record.exclusiveStatus || "Chưa độc quyền";
+      document.getElementById("reqEditProofLink").value = record.proof || "";
+      document.getElementById("reqEditNote").value = record.note || "";
+      document.getElementById("reqEditReason").value = "";
+
+      syncExclusiveProofUI(
+        document.getElementById("reqEditExclusive"),
+        document.getElementById("reqEditProofBox"),
+        document.getElementById("reqEditProofLink")
+      );
+
+      document.getElementById("editRequestModal").classList.add("open");
+    }
+
+    function closeDirectEditRequestModal() {
+      activeEditTarget = null;
+      document.getElementById("editRequestModal").classList.remove("open");
+    }
+
+    async function handleDirectEditRequestSubmit(e) {
+      e.preventDefault();
+      if (!activeEditTarget) return;
+
+      const target = activeEditTarget;
+      const isExclusive = document.getElementById("reqEditExclusive").value === "Đã độc quyền";
+      const proofLink = isExclusive
+        ? (document.getElementById("reqEditProofLink").value || "").trim()
+        : "";
+      const usageProofLink = (document.getElementById("reqEditUsageProofLink").value || "").trim();
+      const reason = document.getElementById("reqEditReason").value.trim();
+
+      if (isExclusive && !proofLink) {
+        alert("Vui lòng nhập link bằng chứng độc quyền khi chọn trạng thái Đã độc quyền.");
+        document.getElementById("reqEditProofLink").focus();
+        return;
+      }
+
+      const updatedRecord = {
+        code: target.code || "",
+        categoryType: normalizeCategoryType(document.getElementById("reqEditCategory").value),
+        name: document.getElementById("reqEditName").value.trim(),
+        hanzi: document.getElementById("reqEditHanzi").value.trim(),
+        owner: document.getElementById("reqEditOwner").value.trim(),
+        fbLink: document.getElementById("reqEditFb").value.trim(),
+        createdDate: document.getElementById("reqEditCreated").value || target.createdDate || getTodayIso(),
+        usageProof: usageProofLink,
+        exclusiveStatus: document.getElementById("reqEditExclusive").value,
+        exclusiveDate: isExclusive
+          ? (target.exclusiveDate || getTodayIso())
+          : "",
+        note: document.getElementById("reqEditNote").value.trim(),
+        proof: proofLink
+      };
+
+      if (!updatedRecord.name || !updatedRecord.owner || !updatedRecord.fbLink || !reason) return;
+
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        alert("Chưa cấu hình URL Google Apps Script để gửi yêu cầu.");
+        return;
+      }
+
+      const btn = document.getElementById("submitEditRequestBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang gửi yêu cầu đăng...";
+
+      try {
+        await fetch(scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "request_change",
+            request: {
+              requestType: "Yêu cầu sửa",
+              code: target.code || "",
+              targetName: target.name || "",
+              targetOwner: target.owner || "",
+              reason,
+              proof: updatedRecord.proof,
+              usageProof: updatedRecord.usageProof,
+              updatedRecordJson: JSON.stringify(updatedRecord)
+            }
+          })
+        });
+
+        const currentName = target.name;
+        closeDirectEditRequestModal();
+        openRequestVerifyNotice(`<div class="level-group" style="border-color: var(--jade); background: var(--jade-bg); color: var(--jade); margin-bottom: 0;">
+          ✓ Đã gửi yêu cầu sửa hồ sơ "<strong>${escapeHtml(currentName)}</strong>" (đề xuất thành "<strong>${escapeHtml(updatedRecord.name)}</strong>") sang tab <strong>Yêu cầu</strong> trên Google Sheets. Vui lòng hoàn tất xác thực qua tin nhắn Facebook để yêu cầu được xét duyệt.
+        </div>`);
+      } catch (err) {
+        alert("Gửi yêu cầu chưa thành công, bạn vui lòng thử lại.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Gửi yêu cầu đăng";
+      }
+    }
+
+    function openDeleteRequestModal(record) {
+      activeDeleteTarget = record;
+      document.getElementById("deleteTargetSnapshot").innerHTML = `
+        <strong>Hồ sơ cần xóa:</strong> ${escapeHtml(record.code || "NO. ---")} · <strong>${escapeHtml(record.name)}</strong> ${record.hanzi ? `(${escapeHtml(record.hanzi)})` : ""}<br/>
+        <strong>Chủ danh hiện tại:</strong> ${escapeHtml(record.owner || "Chưa rõ")}
+      `;
+      document.getElementById("delContactInput").value = "";
+      document.getElementById("delReasonInput").value = "";
+      document.getElementById("deleteRequestModal").classList.add("open");
+    }
+
+    function closeDeleteRequestModal() {
+      activeDeleteTarget = null;
+      document.getElementById("deleteRequestModal").classList.remove("open");
+    }
+
+    async function handleDeleteRequestSubmit(e) {
+      e.preventDefault();
+      if (!activeDeleteTarget) return;
+
+      const record = activeDeleteTarget;
+      const contact = document.getElementById("delContactInput").value.trim();
+      const reason = document.getElementById("delReasonInput").value.trim();
+      if (!contact || !reason) return;
+
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        alert("Chưa cấu hình URL Google Apps Script để gửi yêu cầu.");
+        return;
+      }
+
+      const btn = document.getElementById("submitDeleteRequestBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang gửi...";
+
+      try {
+        await fetch(scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "request_change",
+            request: {
+              requestType: "Yêu cầu xóa",
+              code: record.code || "",
+              targetName: record.name || "",
+              targetOwner: record.owner || "",
+              reason: `[Liên hệ: ${contact}] ${reason}`,
+              proof: "",
+              updatedRecordJson: ""
+            }
+          })
+        });
+
+        const delName = record.name;
+        closeDeleteRequestModal();
+        openRequestVerifyNotice(`<div class="level-group" style="border-color: var(--jade); background: var(--jade-bg); color: var(--jade); margin-bottom: 0;">
+          ✓ Đã gửi yêu cầu xóa hồ sơ "<strong>${escapeHtml(delName)}</strong>" vào tab <strong>Yêu cầu</strong> trên Google Sheets. Vui lòng hoàn tất xác thực qua tin nhắn Facebook để yêu cầu được xét duyệt.
+        </div>`);
+      } catch (err) {
+        alert("Gửi yêu cầu chưa thành công, bạn vui lòng thử lại.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Gửi yêu cầu xóa";
+      }
+    }
+
+    function tokenizeSyllables(name) {
+      return (name || "")
+        .trim()
+        .split(/\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function evaluateMatch(queryName, queryHanzi, record) {
+      const qTokens = tokenizeSyllables(queryName);
+      const rTokens = tokenizeSyllables(record.name);
+      if (qTokens.length === 0 || rTokens.length === 0) return null;
+
+      const qNorm = qTokens.map((t) => stripDiacritics(t));
+      const rNorm = rTokens.map((t) => stripDiacritics(t));
+      const qJoined = qNorm.join(" ");
+      const rJoined = rNorm.join(" ");
+
+      const hasHanziMatch =
+        queryHanzi &&
+        record.hanzi &&
+        queryHanzi.trim() !== "" &&
+        record.hanzi.trim() === queryHanzi.trim();
+
+      if (qJoined === rJoined || hasHanziMatch) {
+        return {
+          level: 1,
+          label: "Mức 1 · Trùng hoàn toàn",
+          detail: hasHanziMatch && qJoined !== rJoined
+            ? `Khớp chữ Hán "${record.hanzi.trim()}" với "${record.name}"`
+            : `Trùng khớp toàn bộ ${rTokens.length}/${rTokens.length} thành tố theo đúng thứ tự.`
+        };
+      }
+
+      if (qNorm.length === rNorm.length && qNorm.length >= 2) {
+        const sortedQ = [...qNorm].sort().join("|");
+        const sortedR = [...rNorm].sort().join("|");
+        if (sortedQ === sortedR) {
+          return {
+            level: 2,
+            label: "Mức 2 · Đảo vị trí thành tố",
+            detail: `Gồm cùng tập thành tố (${rTokens.join(" · ")}) nhưng sắp xếp đảo vị trí.`
+          };
+        }
+      }
+
+      const rPool = [...rNorm];
+      let commonCount = 0;
+      const matchedParts = [];
+      qTokens.forEach((tok, idx) => {
+        const foundIdx = rPool.indexOf(qNorm[idx]);
+        if (foundIdx !== -1) {
+          commonCount++;
+          matchedParts.push(tok);
+          rPool.splice(foundIdx, 1);
+        }
+      });
+
+      if (qNorm.length >= 2 && rNorm.length > qNorm.length && commonCount === qNorm.length) {
+        return {
+          level: 4,
+          label: "Mức 4 · Trùng 2/2 trong tên dài hơn",
+          detail: `Chứa trọn cụm thành tố "${qTokens.join(" ")}" bên trong danh tự "${record.name}".`
+        };
+      }
+      if (rNorm.length >= 2 && qNorm.length > rNorm.length && commonCount === rNorm.length) {
+        return {
+          level: 4,
+          label: "Mức 4 · Trùng 2/2 trong tên dài hơn",
+          detail: `Danh tự "${record.name}" nằm trọn bên trong tên dài hơn "${queryName.trim()}".`
+        };
+      }
+
+      const maxLen = Math.max(qNorm.length, rNorm.length);
+      if (maxLen >= 3 && commonCount >= 2 && commonCount >= maxLen - 1) {
+        return {
+          level: 3,
+          label: `Mức 3 · Trùng ${commonCount}/${maxLen} thành tố`,
+          detail: `Trùng các thành tố: ${matchedParts.join(", ")}.`
+        };
+      }
+
+      return null;
+    }
+
+    function getLinkedGroupItems(record) {
+      if (!record || !isLinkedCategory(record.categoryType)) return [];
+      const recNormName = stripDiacritics(record.name);
+      const declaredMembers = Array.isArray(record.groupMembers)
+        ? record.groupMembers.map((m) => stripDiacritics(m))
+        : [];
+
+      return records.filter((item) => {
+        if (item === record) return false;
+        if (record.groupId && item.groupId && record.groupId === item.groupId) {
+          return true;
+        }
+        const itemMembers = Array.isArray(item.groupMembers)
+          ? item.groupMembers.map((m) => stripDiacritics(m))
+          : [];
+        if (declaredMembers.includes(stripDiacritics(item.name))) {
+          return true;
+        }
+        if (itemMembers.includes(recNormName)) {
+          return true;
+        }
+        return false;
+      });
+    }
+
+    function runFullSearch(rawQuery) {
+      const q = (rawQuery || "").trim();
+      const resultContainer = document.getElementById("searchResults");
+      if (!q) {
+        resultContainer.innerHTML = `<p style="color: var(--ink-muted); font-size: 13.5px;">Hãy nhập danh tự hoặc tên chủ danh để bắt đầu tra cứu.</p>`;
+        return;
+      }
+
+      const qLower = q.toLowerCase();
+      const qStripped = stripDiacritics(q);
+
+      const ownerMatches = records.filter((rec) => {
+        const owner = rec.owner || "";
+        return (
+          owner.toLowerCase().includes(qLower) ||
+          stripDiacritics(owner).includes(qStripped)
+        );
+      });
+
+      const grouped = { 1: [], 2: [], 3: [], 4: [] };
+      const relatedGroupMap = new Map();
+
+      records.forEach((rec) => {
+        const res = evaluateMatch(q, q, rec);
+        if (res) {
+          grouped[res.level].push({ record: rec, info: res });
+          const recCat = normalizeCategoryType(rec.categoryType);
+          if (isLinkedCategory(recCat)) {
+            const siblings = getLinkedGroupItems(rec);
+            siblings.forEach((sib) => {
+              const key = `${sib.code || ""}||${sib.name || ""}`;
+              if (!relatedGroupMap.has(key)) {
+                relatedGroupMap.set(key, {
+                  sourceName: rec.name,
+                  categoryType: recCat,
+                  item: sib
+                });
+              }
+            });
+            if (Array.isArray(rec.groupMembers)) {
+              rec.groupMembers.forEach((memberName) => {
+                const alreadyInRecords = records.some(
+                  (r) => stripDiacritics(r.name) === stripDiacritics(memberName)
+                );
+                const key = `MEMBER||${memberName}`;
+                if (!alreadyInRecords && !relatedGroupMap.has(key)) {
+                  relatedGroupMap.set(key, {
+                    sourceName: rec.name,
+                    categoryType: recCat,
+                    item: {
+                      name: memberName,
+                      owner: rec.owner,
+                      categoryType: recCat,
+                      exclusiveStatus: rec.exclusiveStatus,
+                      createdDate: rec.createdDate,
+                      usageProof: rec.usageProof,
+                      proof: rec.proof,
+                      note: rec.note
+                    }
+                  });
+                }
+              });
+            }
+          }
+        }
+      });
+
+      let html = "";
+
+      if (relatedGroupMap.size > 0) {
+        const listArr = [...relatedGroupMap.values()];
+        const hasPair = listArr.some((x) => x.categoryType === "Tên đôi");
+        const hasGroup = listArr.some((x) => x.categoryType === "Tập thể");
+        const headerBadge = hasPair && !hasGroup ? "Tên đôi" : hasGroup && !hasPair ? "Tập thể" : "Tên đôi / Tập thể";
+
+        html += `<div class="level-group" style="border-color: var(--crimson); background: #fffbf4;">
+          <div class="level-header">
+            <span>💞 Danh tự cùng cặp / cùng bộ (${listArr.length})</span>
+            <span class="pill pill-group">${escapeHtml(headerBadge)}</span>
+          </div>`;
+
+        listArr.forEach(({ sourceName, categoryType, item }) => {
+          const relationText = categoryType === "Tên đôi" ? "Cùng tên đôi với" : "Cùng bộ tập thể với";
+          html += `<div class="match-card">
+            <div>
+              <strong>${escapeHtml(item.name)}</strong>
+              ${item.hanzi ? `<span class="catalog-hanzi">[${escapeHtml(item.hanzi)}]</span>` : ""}
+              — ${relationText} <strong>${escapeHtml(sourceName)}</strong> · Chủ danh: <strong>${escapeHtml(item.owner || "Chưa rõ")}</strong>
+              ${renderUsageProofLinkHtml(item.usageProof)}
+              ${renderProofLinkHtml(item.proof)}
+            </div>
+            <div style="font-size: 12.5px; color: var(--ink-muted); margin-top: 2px;">
+              Danh trạng: <strong>${escapeHtml(item.exclusiveStatus || "Chưa độc quyền")}</strong>${item.note ? `<div class="note-display" style="margin-top: 4px;">Lưu ký: ${escapeHtml(item.note)}</div>` : ""}
+            </div>
+          </div>`;
+        });
+
+        html += `</div>`;
+      }
+
+      if (ownerMatches.length > 0) {
+        const uniqueOwners = [...new Set(ownerMatches.map((r) => r.owner))];
+        html += `<div class="level-group" style="border-color: var(--gold);">
+          <div class="level-header">
+            <span>🏛 Hồ sơ chủ danh khớp tìm kiếm (${uniqueOwners.length})</span>
+            <span class="pill pill-ok">Chủ danh</span>
+          </div>`;
+
+        uniqueOwners.forEach((ownerName) => {
+          const listOfOwner = records.filter((r) => r.owner === ownerName);
+          const fb = listOfOwner.find((r) => r.fbLink)?.fbLink || "";
+          html += `<div class="match-card">
+            <div><strong>${escapeHtml(ownerName)}</strong> ${fb ? `— <a class="fb-link" href="${escapeAttr(fb)}" target="_blank" rel="noopener noreferrer">Duyên kết</a>` : ""}</div>
+            <ul style="margin: 6px 0 0 18px; padding: 0;">
+              ${listOfOwner
+                .map(
+                  (item) =>
+                    `<li><strong>${escapeHtml(item.name)}</strong> ${item.hanzi ? `<span class="catalog-hanzi">(${escapeHtml(item.hanzi)})</span>` : ""} [${escapeHtml(normalizeCategoryType(item.categoryType))}] — Khai lập: ${escapeHtml(formatDisplayDate(item.createdDate))} · <em>${escapeHtml(item.exclusiveStatus || "Chưa độc quyền")}</em> ${renderUsageProofLinkHtml(item.usageProof)} ${renderProofLinkHtml(item.proof)}${item.note ? `<div class="note-display" style="margin-top: 2px;">${escapeHtml(item.note)}</div>` : ""}</li>`
+                )
+                .join("")}
+            </ul>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+
+      const levelMeta = {
+        1: { title: "Mức 1 — Trùng hoàn toàn", pillClass: "pill-alert" },
+        2: { title: "Mức 2 — Đảo vị trí thành tố", pillClass: "pill-alert" },
+        3: { title: "Mức 3 — Trùng một phần lớn (2/3, 3/4)", pillClass: "pill-warn" },
+        4: { title: "Mức 4 — Trùng 2/2 trong tên dài hơn", pillClass: "pill-warn" }
+      };
+
+      let totalNameMatches = 0;
+      [1, 2, 3, 4].forEach((lvl) => {
+        const arr = grouped[lvl];
+        totalNameMatches += arr.length;
+        if (arr.length === 0) return;
+
+        html += `<div class="level-group">
+          <div class="level-header">
+            <span>${levelMeta[lvl].title} (${arr.length})</span>
+            <span class="pill ${levelMeta[lvl].pillClass}">${arr.length} kết quả</span>
+          </div>`;
+
+        arr.forEach(({ record, info }) => {
+          html += `<div class="match-card">
+            <div>
+              <strong>${escapeHtml(record.name)}</strong>
+              ${record.hanzi ? `<span class="catalog-hanzi">[${escapeHtml(record.hanzi)}]</span>` : ""}
+              <span class="pill pill-group" style="margin-left: 4px;">${escapeHtml(normalizeCategoryType(record.categoryType))}</span>
+              — Chủ danh: <strong>${escapeHtml(record.owner || "Chưa rõ")}</strong>
+              ${record.fbLink ? `· <a class="fb-link" href="${escapeAttr(record.fbLink)}" target="_blank" rel="noopener noreferrer">Duyên kết</a>` : ""}
+              ${renderUsageProofLinkHtml(record.usageProof)}
+              ${renderProofLinkHtml(record.proof)}
+            </div>
+            <div style="font-size: 12.5px; color: var(--ink-muted); margin-top: 2px;">
+              ${escapeHtml(info.detail)} · Danh trạng: <strong>${escapeHtml(record.exclusiveStatus || "Chưa độc quyền")}</strong>${record.note ? `<div class="note-display" style="margin-top: 4px;">Lưu ký: ${escapeHtml(record.note)}</div>` : ""}
+            </div>
+          </div>`;
+        });
+
+        html += `</div>`;
+      });
+
+      if (totalNameMatches === 0 && ownerMatches.length === 0 && relatedGroupMap.size === 0) {
+        html = `<div class="level-group">
+          <div class="level-header">
+            <span>Không phát hiện trùng lặp ở Mức 1 – Mức 4</span>
+            <span class="pill pill-ok">Khả dụng</span>
+          </div>
+          <p style="margin: 0; font-size: 13.5px; color: var(--ink-muted);">
+            Danh tự "<strong>${escapeHtml(q)}</strong>" chưa có trùng lặp mức 1–4 trong kho hiện tại. Bạn có thể chuyển sang tab <strong>Đăng ký danh tự</strong> để lập hồ sơ.
+          </p>
+        </div>`;
+      }
+
+      resultContainer.innerHTML = html;
+    }
+
+    function getAllDraftNamesAndHanzi() {
+      const cat = document.getElementById("regCategory").value;
+      if (cat === "Cá nhân") {
+        const n = (document.getElementById("regName").value || "").trim();
+        const h = (document.getElementById("regHanzi").value || "").trim();
+        return n || h ? [{ name: n, hanzi: h }] : [];
+      }
+      const rows = [...document.querySelectorAll("#multiNamePairsContainer .member-pair-card")];
+      return rows
+        .map((row) => ({
+          name: (row.querySelector(".pair-name-input")?.value || "").trim(),
+          hanzi: (row.querySelector(".pair-hanzi-input")?.value || "").trim()
+        }))
+        .filter((item) => item.name || item.hanzi);
+    }
+
+    function checkLiveConflict() {
+      const cat = document.getElementById("regCategory").value;
+      const box = document.getElementById(cat === "Cá nhân" ? "liveConflictBoxSingle" : "liveConflictBox");
+      const otherBox = document.getElementById(cat === "Cá nhân" ? "liveConflictBox" : "liveConflictBoxSingle");
+      if (otherBox) otherBox.innerHTML = "";
+      if (!box) return;
+
+      const entries = getAllDraftNamesAndHanzi();
+      if (entries.length === 0) {
+        box.innerHTML = "";
+        return;
+      }
+
+      const hits = [];
+      entries.forEach((ent) => {
+        if (!ent.name && !ent.hanzi) return;
+        records.forEach((rec) => {
+          const res = evaluateMatch(ent.name || ent.hanzi, ent.hanzi, rec);
+          if (res && res.level <= 4) {
+            hits.push({ draftName: ent.name || ent.hanzi, rec, res });
+          }
+        });
+      });
+
+      if (hits.length === 0) {
+        box.innerHTML = `<div style="font-size: 12.5px; color: var(--jade); font-weight: 600;">✓ Chưa thấy trùng lặp Mức 1–4 trong kho.</div>`;
+        return;
+      }
+
+      const top = hits.slice(0, 4).map(
+        (h) => `<li><strong>${escapeHtml(h.draftName)}</strong> → khớp <strong>${escapeHtml(h.rec.name)}</strong> (${escapeHtml(h.res.label)}) — Chủ danh: ${escapeHtml(h.rec.owner)}</li>`
+      ).join("");
+
+      box.innerHTML = `<div style="background: var(--amber-bg); border: 1px solid #e3b26b; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; color: var(--amber);">
+        <strong>⚠ Cảnh báo tương đồng / trùng lặp (${hits.length}):</strong>
+        <ul style="margin: 4px 0 0 16px; padding: 0;">${top}</ul>
+      </div>`;
+    }
+
+    function createPairCardElement(index, allowRemove) {
+      const card = document.createElement("div");
+      card.className = "member-pair-card";
+      card.dataset.pairIndex = String(index);
+
+      card.innerHTML = `
+        <div class="member-pair-head">
+          <span class="pair-title">Danh tự #${index}</span>
+          ${allowRemove ? `<button type="button" class="remove-pair-btn" title="Xóa mục này">✕ Xóa</button>` : ""}
+        </div>
+        <div class="field-group" style="margin-bottom: 10px;">
+          <label class="field-label">Danh tự Hán Việt ${index}</label>
+          <input type="text" class="input-control pair-name-input" placeholder="Nhập danh tự Hán Việt ${index}" />
+        </div>
+        <div class="field-group" style="margin-bottom: 0;">
+          <label class="field-label">Hán tự ${index}</label>
+          <input type="text" class="input-control pair-hanzi-input" placeholder="Nhập Hán tự ${index} (có thể để trống)" />
+        </div>
+      `;
+
+      const removeBtn = card.querySelector(".remove-pair-btn");
+      if (removeBtn) {
+        removeBtn.addEventListener("click", () => {
+          card.remove();
+          reindexMultiPairs();
+          checkLiveConflict();
+        });
+      }
+
+      const debouncedCheck = debounce(checkLiveConflict, DEBOUNCE_MS);
+      card.querySelector(".pair-name-input").addEventListener("input", debouncedCheck);
+      card.querySelector(".pair-hanzi-input").addEventListener("input", debouncedCheck);
+
+      return card;
+    }
+
+    function reindexMultiPairs() {
+      const cat = document.getElementById("regCategory").value;
+      const cards = [...document.querySelectorAll("#multiNamePairsContainer .member-pair-card")];
+      cards.forEach((card, idx) => {
+        const num = idx + 1;
+        const titleEl = card.querySelector(".pair-title");
+        if (titleEl) titleEl.textContent = `Danh tự #${num}`;
+
+        const labels = card.querySelectorAll(".field-label");
+        if (labels[0]) labels[0].textContent = `Danh tự Hán Việt ${num}`;
+        if (labels[1]) labels[1].textContent = `Hán tự ${num}`;
+
+        const nameInp = card.querySelector(".pair-name-input");
+        const hanziInp = card.querySelector(".pair-hanzi-input");
+        if (nameInp) nameInp.placeholder = `Nhập danh tự Hán Việt ${num}`;
+        if (hanziInp) hanziInp.placeholder = `Nhập Hán tự ${num} (có thể để trống)`;
+
+        let remBtn = card.querySelector(".remove-pair-btn");
+        if (cat === "Tập thể" && num > 2) {
+          if (!remBtn) {
+            remBtn = document.createElement("button");
+            remBtn.type = "button";
+            remBtn.className = "remove-pair-btn";
+            remBtn.title = "Xóa mục này";
+            remBtn.textContent = "✕ Xóa";
+            remBtn.addEventListener("click", () => {
+              card.remove();
+              reindexMultiPairs();
+              checkLiveConflict();
+            });
+            card.querySelector(".member-pair-head").appendChild(remBtn);
+          }
+        } else if (remBtn) {
+          remBtn.remove();
+        }
+      });
+    }
+
+    function setupCategoryFormMode() {
+      const cat = document.getElementById("regCategory").value;
+      const singleBox = document.getElementById("singleNameBox");
+      const multiBox = document.getElementById("multiNameBox");
+      const pairsContainer = document.getElementById("multiNamePairsContainer");
+      const addMoreBtn = document.getElementById("addMoreNameBtn");
+      const hintEl = document.getElementById("multiNameHint");
+      const singleNameInp = document.getElementById("regName");
+
+      if (cat === "Cá nhân") {
+        singleBox.style.display = "block";
+        multiBox.style.display = "none";
+        singleNameInp.required = true;
+        pairsContainer.innerHTML = "";
+        addMoreBtn.style.display = "none";
+      } else {
+        singleBox.style.display = "none";
+        multiBox.style.display = "block";
+        singleNameInp.required = false;
+
+        pairsContainer.innerHTML = "";
+        pairsContainer.appendChild(createPairCardElement(1, false));
+        pairsContainer.appendChild(createPairCardElement(2, false));
+
+        if (cat === "Tên đôi") {
+          hintEl.textContent = "Chế độ Tên đôi: Điền đồng thời 2 danh tự và chữ Hán tương ứng để lưu cùng lúc.";
+          addMoreBtn.style.display = "none";
+        } else {
+          hintEl.textContent = "Chế độ Tập thể: Điền các danh tự trong bộ tập thể; bấm '+ thêm mới' để thêm bao nhiêu tên tùy thích.";
+          addMoreBtn.style.display = "block";
+        }
+        reindexMultiPairs();
+      }
+      checkLiveConflict();
+    }
+
+    async function postRecordToSheets(scriptUrl, rec) {
+      await fetch(scriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "add",
+          record: {
+            ...rec,
+            danhThu: rec.code,
+            danhTuHanViet: rec.name,
+            hanTu: rec.hanzi,
+            chuDanh: rec.owner,
+            duyenKet: rec.fbLink,
+            khaiLap: rec.createdDate,
+            bangChungKhaiLap: rec.usageProof,
+            danhTrang: rec.exclusiveStatus,
+            nhapTich: rec.exclusiveDate,
+            bangChungDocQuyen: rec.proof,
+            danhLoai: rec.categoryType,
+            luuKy: rec.note
+          }
+        })
+      });
+    }
+
+    function openConfirmRegisterModal(payload) {
+      pendingRegistrationPayload = payload;
+      const namesLabel = payload.entries.map((x) => x.name).join(", ");
+      document.getElementById("confirmRegisterSnapshot").innerHTML = `
+        <strong>Danh loại:</strong> ${escapeHtml(payload.categoryType)}<br/>
+        <strong>Danh tự:</strong> ${escapeHtml(namesLabel)}<br/>
+        <strong>Chủ danh:</strong> ${escapeHtml(payload.owner)}<br/>
+        <strong>Khai lập:</strong> ${escapeHtml(formatDisplayDate(payload.khaiLapDate))} · <strong>Danh trạng:</strong> ${escapeHtml(payload.exclusiveStatus)}
+      `;
+      document.getElementById("confirmRegisterModal").classList.add("open");
+    }
+
+    function closeConfirmRegisterModal() {
+      pendingRegistrationPayload = null;
+      document.getElementById("confirmRegisterModal").classList.remove("open");
+    }
+
+    async function commitConfirmedRegistration(payload) {
+      if (!payload) return;
+      const feedbackEl = document.getElementById("registerFeedback");
+      const btn = document.getElementById("submitRegBtn");
+      if (!currentAuthUser) {
+        feedbackEl.innerHTML = `<div class="level-group" style="border-color:var(--amber);background:var(--amber-bg);color:var(--amber);">Bạn cần đăng nhập tài khoản thành viên trước khi gửi hồ sơ. Vui lòng đăng nhập rồi thực hiện lại thao tác.</div>`;
+        document.getElementById("authModal").classList.add("open");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Đang gửi hồ sơ...";
+      try {
+        const requestId = await submitRegistrationRequestToSupabase(payload);
+        const summaryNames = payload.entries.map((x) => x.name).join(", ");
+        feedbackEl.innerHTML = `<div class="level-group" style="border-color:var(--jade);background:var(--jade-bg);color:var(--jade);"><strong>✓ Đã gửi hồ sơ thành công.</strong><br/>Danh tự: <strong>${escapeHtml(summaryNames)}</strong><br/>Mã hồ sơ: <strong>${escapeHtml(requestId)}</strong><br/>Trạng thái: Chờ quản trị viên xét duyệt. Hồ sơ chưa xuất hiện trong Bách danh lục cho đến khi được duyệt.</div>`;
+        document.getElementById("registerForm").reset();
+        setDefaultCreatedDateInput();
+        setupCategoryFormMode();
+        syncExclusiveProofUI(document.getElementById("regExclusive"), document.getElementById("regProofBox"), document.getElementById("regProofLink"));
+        document.getElementById("liveConflictBox").innerHTML = "";
+        document.getElementById("liveConflictBoxSingle").innerHTML = "";
+      } catch (error) {
+        feedbackEl.innerHTML = `<div class="level-group" style="border-color:var(--amber);background:var(--amber-bg);color:var(--amber);"><strong>Chưa gửi được hồ sơ.</strong><br/>${escapeHtml(error.message || "Đã xảy ra lỗi kết nối.")}<br/>Vui lòng kiểm tra đăng nhập, quyền truy cập và chính sách RLS của Supabase.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📜 Lập hồ sơ lưu danh";
+      }
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const categoryType = normalizeCategoryType(document.getElementById("regCategory").value);
+      const owner = document.getElementById("regOwner").value.trim();
+      const fbLink = document.getElementById("regFb").value.trim();
+      const khaiLapInput = document.getElementById("regCreatedDate").value;
+      const usageProofVal = (document.getElementById("regUsageProofLink").value || "").trim();
+      const exclusiveStatus = document.getElementById("regExclusive").value;
+      const isExclusive = exclusiveStatus === "Đã độc quyền";
+      const proofVal = isExclusive
+        ? (document.getElementById("regProofLink").value || "").trim()
+        : "";
+      const note = document.getElementById("regNote").value.trim();
+
+      if (!owner || !fbLink) return;
+      if (isExclusive && !proofVal) {
+        alert("Vui lòng nhập link bằng chứng độc quyền khi chọn trạng thái Đã độc quyền.");
+        document.getElementById("regProofLink").focus();
+        return;
+      }
+
+      let entries = [];
+      if (categoryType === "Cá nhân") {
+        const singleName = (document.getElementById("regName").value || "").trim();
+        const singleHanzi = (document.getElementById("regHanzi").value || "").trim();
+        if (!singleName) {
+          alert("Vui lòng nhập Danh tự Hán Việt.");
+          return;
+        }
+        entries = [{ name: singleName, hanzi: singleHanzi }];
+      } else {
+        entries = getAllDraftNamesAndHanzi().filter((item) => item.name);
+        if (entries.length === 0) {
+          alert("Vui lòng nhập ít nhất một Danh tự Hán Việt.");
+          return;
+        }
+      }
+
+      openConfirmRegisterModal({
+        categoryType,
+        owner,
+        fbLink,
+        entries,
+        khaiLapDate: khaiLapInput || getTodayIso(),
+        usageProofVal,
+        exclusiveStatus,
+        isExclusive,
+        proofVal,
+        note
+      });
+    }
+
+    function getFilteredCatalog() {
+      const kw = (document.getElementById("catalogFilterInput").value || "").trim().toLowerCase();
+      const kwStripped = stripDiacritics(kw);
+      const catFilter = document.getElementById("catalogCategoryFilter").value;
+      const status = document.getElementById("catalogStatusFilter").value;
+
+      return records.filter((item) => {
+        const itemCat = normalizeCategoryType(item.categoryType);
+        if (catFilter !== "ALL" && itemCat !== catFilter) {
+          return false;
+        }
+        if (status !== "ALL" && (item.exclusiveStatus || "Chưa độc quyền") !== status) {
+          return false;
+        }
+        if (!kw) return true;
+        const membersText = Array.isArray(item.groupMembers) ? item.groupMembers.join(" ") : "";
+        const hay = `${item.code || ""} ${item.name || ""} ${item.hanzi || ""} ${item.owner || ""} ${item.note || ""} ${item.usageProof || ""} ${item.proof || ""} ${itemCat} ${membersText}`;
+        return hay.toLowerCase().includes(kw) || stripDiacritics(hay).includes(kwStripped);
+      });
+    }
+
+    function goToCatalogPage(pageNum, totalPages, shouldScroll = false) {
+      const clamped = Math.max(1, Math.min(totalPages || 1, pageNum));
+      if (clamped === currentPage) return;
+      currentPage = clamped;
+      renderCatalog();
+      if (shouldScroll) {
+        const headEl = document.getElementById("catalogSectionHead");
+        if (headEl) headEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function renderPagination(totalPages) {
+      const wrap = document.getElementById("paginationWrap");
+      if (totalPages <= 1) {
+        wrap.style.display = "none";
+        wrap.innerHTML = "";
+        return;
+      }
+
+      wrap.style.display = "flex";
+      wrap.innerHTML = "";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "page-nav-btn";
+      prevBtn.textContent = "trang trước";
+      prevBtn.disabled = currentPage <= 1;
+      prevBtn.addEventListener("click", () => goToCatalogPage(currentPage - 1, totalPages, true));
+      wrap.appendChild(prevBtn);
+
+      const firstBtn = document.createElement("button");
+      firstBtn.type = "button";
+      firstBtn.className = "page-nav-btn";
+      firstBtn.textContent = "<trang đầu>";
+      firstBtn.disabled = currentPage <= 1;
+      firstBtn.addEventListener("click", () => goToCatalogPage(1, totalPages, true));
+      wrap.appendChild(firstBtn);
+
+      const pageItems = [];
+      if (totalPages <= 7) {
+        for (let p = 1; p <= totalPages; p++) pageItems.push(p);
+      } else {
+        const windowStart = Math.max(1, Math.min(currentPage - 1, totalPages - 3));
+        const windowEnd = Math.min(totalPages - 1, windowStart + 2);
+        for (let p = windowStart; p <= windowEnd; p++) {
+          pageItems.push(p);
+        }
+        if (windowEnd < totalPages - 1) {
+          pageItems.push("...");
+        }
+        pageItems.push(totalPages);
+      }
+
+      pageItems.forEach((item) => {
+        if (item === "...") {
+          const dots = document.createElement("span");
+          dots.className = "page-ellipsis";
+          dots.textContent = "....";
+          wrap.appendChild(dots);
+        } else {
+          const numBtn = document.createElement("button");
+          numBtn.type = "button";
+          numBtn.className = "page-num-btn" + (item === currentPage ? " active" : "");
+          numBtn.textContent = `[${item}]`;
+          numBtn.setAttribute("aria-label", `Trang ${item}`);
+          if (item === currentPage) {
+            numBtn.setAttribute("aria-current", "page");
+          }
+          numBtn.addEventListener("click", () => goToCatalogPage(item, totalPages, true));
+          wrap.appendChild(numBtn);
+        }
+      });
+
+      const lastBtn = document.createElement("button");
+      lastBtn.type = "button";
+      lastBtn.className = "page-nav-btn";
+      lastBtn.textContent = "<trang cuối>";
+      lastBtn.disabled = currentPage >= totalPages;
+      lastBtn.addEventListener("click", () => goToCatalogPage(totalPages, totalPages, true));
+      wrap.appendChild(lastBtn);
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "page-nav-btn";
+      nextBtn.textContent = "tiếp theo";
+      nextBtn.disabled = currentPage >= totalPages;
+      nextBtn.addEventListener("click", () => goToCatalogPage(currentPage + 1, totalPages, true));
+      wrap.appendChild(nextBtn);
+    }
+
+    function renderCatalog() {
+      const filtered = getFilteredCatalog();
+      const listEl = document.getElementById("catalogList");
+      const counterEl = document.getElementById("catalogCounterText");
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const slice = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+      if (filtered.length === 0) {
+        counterEl.textContent = `Hiện 0 / 0 danh tự (Tổng kho: ${records.length.toLocaleString("vi-VN")})`;
+        listEl.innerHTML = `<div class="level-group"><p style="margin: 0; color: var(--ink-muted);">Không tìm thấy danh tự nào phù hợp bộ lọc hiện tại.</p></div>`;
+        renderPagination(1);
+        return;
+      }
+
+      const showFrom = startIdx + 1;
+      const showTo = startIdx + slice.length;
+      counterEl.textContent = `Trang ${currentPage}/${totalPages} · Hiện ${showFrom}–${showTo} / ${filtered.length.toLocaleString("vi-VN")} danh tự (Tổng kho: ${records.length.toLocaleString("vi-VN")})`;
+
+      listEl.innerHTML = "";
+      slice.forEach((item) => {
+        const catLabel = normalizeCategoryType(item.categoryType);
+        const otherMembers = Array.isArray(item.groupMembers)
+          ? item.groupMembers.filter((m) => stripDiacritics(m) !== stripDiacritics(item.name))
+          : [];
+        const peerTitle = catLabel === "Tên đôi" ? "Cùng tên đôi" : "Cùng bộ tập thể";
+
+        const article = document.createElement("article");
+        article.className = "catalog-item";
+        article.innerHTML = `
+          <div>
+            <div class="catalog-code">${escapeHtml(item.code || "NO. ---")} · Khai lập: ${escapeHtml(formatDisplayDate(item.createdDate))}</div>
+            <div class="catalog-name">${escapeHtml(item.name)}</div>
+            ${item.hanzi ? `<div class="catalog-hanzi">Hán tự: ${escapeHtml(item.hanzi)}</div>` : ""}
+            <div class="catalog-meta">
+              Chủ danh: <strong>${escapeHtml(item.owner || "Chưa rõ")}</strong>
+              ${item.fbLink ? `· <a class="fb-link" href="${escapeAttr(item.fbLink)}" target="_blank" rel="noopener noreferrer">Duyên kết</a>` : ""}
+              ${renderUsageProofLinkHtml(item.usageProof)}
+              ${renderProofLinkHtml(item.proof)}
+              ${otherMembers.length > 0 ? `<br/>${peerTitle}: <strong>${escapeHtml(otherMembers.join(", "))}</strong>` : ""}
+              ${item.note ? `<div class="note-display" style="margin-top: 4px;">Lưu ký: ${escapeHtml(item.note)}</div>` : ""}
+            </div>
+          </div>
+          <div class="catalog-side">
+            <span class="pill pill-group">${escapeHtml(catLabel)}</span>
+            <span class="pill ${item.exclusiveStatus === "Đã độc quyền" ? "pill-ok" : "pill-warn"}">
+              ${escapeHtml(item.exclusiveStatus || "Chưa độc quyền")}
+            </span>
+            <div class="item-actions">
+              <button type="button" class="action-btn req-edit-btn" title="Sửa trực tiếp và gửi yêu cầu">✎ Yêu cầu sửa</button>
+              <button type="button" class="action-btn req-delete-btn delete-btn" title="Gửi yêu cầu xóa">🗑 Yêu cầu xóa</button>
+            </div>
+          </div>
+        `;
+
+        article.querySelector(".req-edit-btn").addEventListener("click", () => openDirectEditRequestModal(item));
+        article.querySelector(".req-delete-btn").addEventListener("click", () => openDeleteRequestModal(item));
+        listEl.appendChild(article);
+      });
+
+      renderPagination(totalPages);
+    }
+
+    async function syncFromGoogleSheets(showAlertIfFail = false) {
+      const url = getScriptUrl();
+      if (!url) {
+        updateSyncBar("Chưa cấu hình URL Google Apps Script — đang dùng dữ liệu cục bộ.");
+        return;
+      }
+
+      updateSyncBar("Đang đồng bộ dữ liệu từ Google Sheets...");
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          records = data.map(hydrateRecord);
+          saveToCache(records);
+          refreshStats();
+          renderCatalog();
+        } else {
+          updateSyncBar(`Đã kết nối Google Sheets · Đang dùng ${records.length} danh tự.`);
+        }
+      } catch (err) {
+        updateSyncBar(`Đang dùng dữ liệu hiện tại (${records.length} danh tự) — sẵn sàng đăng ký & tra cứu.`);
+        if (showAlertIfFail) {
+          alert("Không tải được dữ liệu trực tiếp từ Google Sheets. Hãy kiểm tra lại quyền 'Bất kỳ ai (Anyone)' khi triển khai Apps Script.");
+        }
+      }
+    }
+
+    function debounce(fn, delay) {
+      let timer = null;
+      return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+      };
+    }
+
+    function formatDisplayDate(val) {
+      if (!val) return "—";
+      const str = String(val).trim();
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+      }
+      const parsed = new Date(str);
+      if (!Number.isNaN(parsed.getTime())) {
+        const dd = String(parsed.getDate()).padStart(2, "0");
+        const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+        const yyyy = parsed.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      return str.replace(/\s+\d{2}:\d{2}:\d{2}.*$/, "");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(url) {
+      const trimmed = String(url || "").trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "#";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("authOpenBtn").addEventListener("click", () => {
+        document.getElementById("authFeedback").textContent = "";
+        document.getElementById("authModal").classList.add("open");
+      });
+      document.getElementById("closeAuthModalBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("open"));
+      document.getElementById("authSignUpBtn").addEventListener("click", signUpMember);
+      document.getElementById("authForm").addEventListener("submit", signInMember);
+      document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
+      initializeSupabaseAuth();
+      setDefaultCreatedDateInput();
+      setupCategoryFormMode();
+
+      const cached = loadFromCache();
+      if (cached) {
+        records = cached.list;
+        updateSyncBar(`Đã nạp ${records.length.toLocaleString("vi-VN")} danh tự từ Cache (${cached.timeLabel}).`);
+      } else {
+        records = [...INITIAL_SEED_DATA];
+        saveToCache(records);
+      }
+
+      refreshStats();
+      renderCatalog();
+
+      const regCategorySelect = document.getElementById("regCategory");
+      regCategorySelect.addEventListener("change", setupCategoryFormMode);
+
+      document.getElementById("addMoreNameBtn").addEventListener("click", () => {
+        const container = document.getElementById("multiNamePairsContainer");
+        const nextIndex = container.querySelectorAll(".member-pair-card").length + 1;
+        container.appendChild(createPairCardElement(nextIndex, true));
+        reindexMultiPairs();
+      });
+
+      const regExclusiveSel = document.getElementById("regExclusive");
+      const regProofBox = document.getElementById("regProofBox");
+      const regProofLink = document.getElementById("regProofLink");
+      regExclusiveSel.addEventListener("change", () => {
+        syncExclusiveProofUI(regExclusiveSel, regProofBox, regProofLink);
+      });
+
+      const reqEditExclusiveSel = document.getElementById("reqEditExclusive");
+      const reqEditProofBox = document.getElementById("reqEditProofBox");
+      const reqEditProofLink = document.getElementById("reqEditProofLink");
+      reqEditExclusiveSel.addEventListener("change", () => {
+        syncExclusiveProofUI(reqEditExclusiveSel, reqEditProofBox, reqEditProofLink);
+      });
+
+      const toggleLineBtn = document.getElementById("toggleLineSpacingBtn");
+      const noteTextarea = document.getElementById("regNote");
+      toggleLineBtn.addEventListener("click", () => {
+        const isSpaced = noteTextarea.classList.toggle("spaced-lines");
+        toggleLineBtn.classList.toggle("active-mode", isSpaced);
+        toggleLineBtn.textContent = isSpaced ? "↕ Cách dòng: Bật" : "↕ Cách dòng: Tắt";
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      const debouncedSearch = debounce(() => runFullSearch(searchInput.value), DEBOUNCE_MS);
+      searchInput.addEventListener("input", debouncedSearch);
+      document.getElementById("searchBtn").addEventListener("click", () => runFullSearch(searchInput.value));
+
+      const regNameInput = document.getElementById("regName");
+      const regHanziInput = document.getElementById("regHanzi");
+      const debouncedConflict = debounce(checkLiveConflict, DEBOUNCE_MS);
+      regNameInput.addEventListener("input", debouncedConflict);
+      regHanziInput.addEventListener("input", debouncedConflict);
+      document.getElementById("registerForm").addEventListener("submit", handleRegisterSubmit);
+
+      document.getElementById("acceptVerifyNoticeBtn").addEventListener("click", closeRequestVerifyNotice);
+
+      document.getElementById("cancelConfirmRegisterBtn").addEventListener("click", closeConfirmRegisterModal);
+      document.getElementById("acceptConfirmRegisterBtn").addEventListener("click", async () => {
+        const payload = pendingRegistrationPayload;
+        closeConfirmRegisterModal();
+        await commitConfirmedRegistration(payload);
+      });
+
+      const filterInput = document.getElementById("catalogFilterInput");
+      const catFilterSelect = document.getElementById("catalogCategoryFilter");
+      const statusFilter = document.getElementById("catalogStatusFilter");
+      const debouncedFilter = debounce(() => {
+        currentPage = 1;
+        renderCatalog();
+      }, DEBOUNCE_MS);
+      filterInput.addEventListener("input", debouncedFilter);
+      catFilterSelect.addEventListener("change", () => {
+        currentPage = 1;
+        renderCatalog();
+      });
+      statusFilter.addEventListener("change", () => {
+        currentPage = 1;
+        renderCatalog();
+      });
+
+      document.getElementById("refreshSheetsBtn").addEventListener("click", () => syncFromGoogleSheets(true));
+      document.getElementById("clearCacheBtn").addEventListener("click", () => {
+        safeStorageRemove(STORAGE_KEY_RECORDS);
+        safeStorageRemove(STORAGE_KEY_META);
+        records = [...INITIAL_SEED_DATA];
+        currentPage = 1;
+        refreshStats();
+        renderCatalog();
+        updateSyncBar("Đã xóa Cache — khôi phục danh sách khởi tạo.");
+      });
+
+      const modal = document.getElementById("configModal");
+      const urlInput = document.getElementById("scriptUrlInput");
+      document.getElementById("openConfigBtn").addEventListener("click", () => {
+        urlInput.value = getScriptUrl();
+        modal.classList.add("open");
+      });
+      document.getElementById("closeConfigBtn").addEventListener("click", () => modal.classList.remove("open"));
+      document.getElementById("saveConfigBtn").addEventListener("click", () => {
+        setScriptUrl(urlInput.value);
+        modal.classList.remove("open");
+        syncFromGoogleSheets(true);
+      });
+
+      document.getElementById("cancelEditRequestBtn").addEventListener("click", closeDirectEditRequestModal);
+      document.getElementById("directEditRequestForm").addEventListener("submit", handleDirectEditRequestSubmit);
+
+      document.getElementById("cancelDeleteRequestBtn").addEventListener("click", closeDeleteRequestModal);
+      document.getElementById("deleteRequestForm").addEventListener("submit", handleDeleteRequestSubmit);
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bach-danh-thanh-giam.json";
+        a.click();
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const headers = ["Danh thứ", "Danh tự Hán Việt", "Hán tự", "Chủ danh", "Duyên kết", "Khai lập", "Bằng chứng khai lập", "Danh trạng", "Nhập tịch", "Danh loại", "Bằng chứng độc quyền", "Lưu ký"];
+        const rows = records.map((r) => [
+          r.code, r.name, r.hanzi, r.owner, r.fbLink, r.createdDate, r.usageProof, r.exclusiveStatus, r.exclusiveDate, normalizeCategoryType(r.categoryType), r.proof, r.note
+        ].map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+        const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bach-danh-thanh-giam.csv";
+        a.click();
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (Array.isArray(imported)) {
+              records = imported.map(hydrateRecord);
+              saveToCache(records);
+              currentPage = 1;
+              refreshStats();
+              renderCatalog();
+              alert(`Đã nhập ${imported.length} danh tự vào cache.`);
+            }
+          } catch (err) {
+            alert("File JSON không hợp lệ.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("seedDemoBtn").addEventListener("click", () => {
+        const heads = ["Vân", "Lăng", "Mộ", "Thanh", "Cẩm", "Hàn", "Uẩn", "Bích", "Ngọc", "Khê"];
+        const mids = ["Quý", "Thừa", "Sân", "Ngọc", "Minh", "Vũ", "Lan", "Hồng", "Vân", "Nguyệt"];
+        const tails = ["Mi", "Nhi", "Khán", "Dao", "Hoài", "Anh", "Hinh", "Nha", "Thư", "Vãn"];
+        const startLen = records.length;
+        const demoCats = ["Cá nhân", "Tên đôi", "Tập thể"];
+        for (let i = 1; i <= 1500; i++) {
+          const idx = startLen + i;
+          const h = heads[i % heads.length];
+          const m = mids[(i * 3) % mids.length];
+          const t = tails[(i * 7) % tails.length];
+          records.push({
+            code: `NO. ${String(idx).padStart(4, "0")}`,
+            name: `${h} ${m} ${t}`,
+            hanzi: "雲華玉",
+            owner: `Chủ danh #${(i % 120) + 1}`,
+            categoryType: demoCats[i % demoCats.length],
+            groupId: "",
+            groupMembers: [],
+            fbLink: "",
+            createdDate: "2025-11-01",
+            usageProof: "",
+            exclusiveStatus: i % 4 === 0 ? "Đã độc quyền" : "Chưa độc quyền",
+            exclusiveDate: i % 4 === 0 ? "2025-11-05" : "",
+            proof: "",
+            note: "Bản ghi mẫu kiểm thử hiệu năng"
+          });
+        }
+        saveToCache(records);
+        refreshStats();
+        renderCatalog();
+      });
+
+      syncFromGoogleSheets(false);
+    });
+  </script>

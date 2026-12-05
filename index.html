@@ -1296,7 +1296,7 @@
       <div class="section-head">
         <span class="section-hanzi">管理 ·</span>
         <h2 class="section-title">Khu vực quản trị</h2>
-        <p class="section-sub">Danh sách hồ sơ đăng ký đang chờ xét duyệt. Giai đoạn này chỉ hiển thị và kiểm tra dữ liệu; thao tác duyệt sẽ được bổ sung sau khi xác minh cấu trúc và quyền dữ liệu.</p>
+        <p class="section-sub">Danh sách hồ sơ đăng ký đang chờ xét duyệt. Admin có thể kiểm tra chi tiết và duyệt hồ sơ để đưa danh tự vào Bách danh lục.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
         <button type="button" class="mini-btn" id="refreshAdminRequestsBtn">↻ Tải lại hồ sơ</button>
@@ -1684,8 +1684,33 @@
           '<div class="admin-detail-row"><span class="admin-detail-label">Lưu ký:</span> ' + escapeAdminText(row.origin_notes || "Không có") + '</div>' +
           '<div class="admin-detail-row"><span class="admin-detail-label">Mã hồ sơ:</span> ' + escapeAdminText(row.id) + '</div>' +
           '</div>';
-        return '<article class="admin-request-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">Chờ duyệt</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + '</div><ol class="admin-request-items">' + names + '</ol><button type="button" class="admin-detail-btn" data-admin-detail-toggle>＋ Xem chi tiết hồ sơ</button>' + details + '</article>';
+        return '<article class="admin-request-card" data-request-id="' + escapeAdminText(row.id) + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">Chờ duyệt</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + '</div><ol class="admin-request-items">' + names + '</ol><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="admin-detail-btn" data-admin-detail-toggle>＋ Xem chi tiết hồ sơ</button><button type="button" class="mini-btn" data-admin-approve style="margin-top:12px;">✓ Duyệt hồ sơ</button></div>' + details + '</article>';
       }).join("");
+    }
+
+    async function approveAdminRequest(requestId, button) {
+      if (!requestId || !button) return;
+      const confirmed = window.confirm("Xác nhận duyệt hồ sơ này? Danh tự sẽ được đưa vào Bách danh lục và cấp mã Danh thứ tự động.");
+      if (!confirmed) return;
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Đang duyệt…";
+      const feedback = document.getElementById("adminFeedback");
+      try {
+        const { data, error } = await supabaseClient.rpc("approve_registration_request", {
+          p_request_id: requestId,
+          p_review_note: null
+        });
+        if (error) throw error;
+        feedback.textContent = "Đã duyệt hồ sơ thành công. Mã Danh thứ: " + data + ".";
+        feedback.style.color = "var(--jade)";
+        await loadPendingAdminRequests();
+      } catch (error) {
+        feedback.textContent = "Chưa duyệt được hồ sơ: " + (error.message || "Lỗi không xác định.");
+        feedback.style.color = "var(--crimson)";
+        button.disabled = false;
+        button.textContent = originalText;
+      }
     }
 
     async function loadPendingAdminRequests() {
@@ -3117,9 +3142,15 @@
       document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestsList").addEventListener("click", event => {
+        const approveButton = event.target.closest("[data-admin-approve]");
+        if (approveButton) {
+          const card = approveButton.closest("[data-request-id]");
+          if (card) approveAdminRequest(card.dataset.requestId, approveButton);
+          return;
+        }
         const button = event.target.closest("[data-admin-detail-toggle]");
         if (!button) return;
-        const detail = button.parentElement.querySelector(".admin-request-detail");
+        const detail = button.closest(".admin-request-card")?.querySelector(".admin-request-detail");
         if (!detail) return;
         detail.hidden = !detail.hidden;
         button.textContent = detail.hidden ? "＋ Xem chi tiết hồ sơ" : "－ Thu gọn chi tiết";

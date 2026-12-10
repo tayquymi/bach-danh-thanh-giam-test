@@ -1047,6 +1047,7 @@
       <button type="button" class="tab-btn" data-tab="register">Đăng ký danh tự</button>
       <button type="button" class="tab-btn" data-tab="catalog">Bách danh lục</button>
       <button type="button" class="tab-btn" data-tab="history" id="memberHistoryTabBtn" style="display:none;">Lịch sử yêu cầu</button>
+      <button type="button" class="tab-btn" data-tab="notifications" id="memberNotificationsTabBtn" style="display:none;">Thông báo</button>
       <button type="button" class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">Quản trị</button>
     </nav>
 
@@ -1305,6 +1306,20 @@
       </div>
       <div id="memberHistoryFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
       <div id="memberHistoryList"></div>
+    </section>
+
+    <section class="panel" id="panel-notifications">
+      <div class="section-head">
+        <span class="section-hanzi">通知 ·</span>
+        <h2 class="section-title">Thông báo của tôi</h2>
+        <p class="section-sub">Thông báo kết quả xét duyệt các yêu cầu chỉnh sửa hoặc xóa danh tự.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+        <button type="button" class="mini-btn" id="refreshMemberNotificationsBtn">↻ Tải thông báo</button>
+        <span id="memberNotificationsCount" style="font-size:13px;color:var(--ink-muted);"></span>
+      </div>
+      <div id="memberNotificationsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
+      <div id="memberNotificationsList"></div>
     </section>
 
     <section class="panel" id="panel-admin">
@@ -1627,8 +1642,10 @@
       const outBtn = document.getElementById("authSignOutBtn");
       const adminTab = document.getElementById("adminTabBtn");
       const historyTab = document.getElementById("memberHistoryTabBtn");
+      const notificationsTab = document.getElementById("memberNotificationsTabBtn");
       if (historyTab) historyTab.style.display = user ? "inline-block" : "none";
-      if (user) loadMemberChangeHistory();
+      if (notificationsTab) notificationsTab.style.display = user ? "inline-block" : "none";
+      if (user) { loadMemberChangeHistory(); loadMemberNotifications(); }
       if (status) status.textContent = user ? `Đã đăng nhập: ${user.email || "thành viên"}` : "Chưa đăng nhập";
       if (openBtn) openBtn.textContent = user ? "Tài khoản" : "Đăng nhập / Đăng ký";
       if (outBtn) outBtn.style.display = user ? "inline-block" : "none";
@@ -1862,6 +1879,42 @@
         ? "Đã tải danh sách yêu cầu sửa / xóa. Với yêu cầu đang chờ, Admin có thể xem chi tiết, duyệt hoặc từ chối."
         : "Chưa có yêu cầu sửa hoặc xóa nào.";
       renderCatalogChangeRequests();
+    }
+
+    async function loadMemberNotifications() {
+      const list = document.getElementById("memberNotificationsList");
+      const feedback = document.getElementById("memberNotificationsFeedback");
+      const count = document.getElementById("memberNotificationsCount");
+      if (!list || !feedback || !count) return;
+      if (!currentAuthUser) {
+        feedback.textContent = "Vui lòng đăng nhập để xem thông báo.";
+        list.innerHTML = "";
+        count.textContent = "";
+        return;
+      }
+      feedback.textContent = "Đang tải thông báo…";
+      const { data, error } = await supabaseClient
+        .from("member_notifications")
+        .select("id,title,message,is_read,created_at")
+        .eq("user_id", currentAuthUser.id)
+        .order("created_at", { ascending: false });
+      if (error) {
+        feedback.textContent = "Chưa tải được thông báo: " + error.message;
+        return;
+      }
+      const rows = data || [];
+      const unread = rows.filter(row => !row.is_read).length;
+      count.textContent = "Tổng: " + rows.length + " · Chưa đọc: " + unread;
+      feedback.textContent = rows.length ? "Thông báo mới sẽ xuất hiện tại đây sau khi Admin xử lý yêu cầu." : "Bạn chưa có thông báo nào.";
+      list.innerHTML = rows.map(row => {
+        const created = row.created_at ? new Date(row.created_at).toLocaleString("vi-VN") : "Không rõ";
+        return '<article style="margin:10px 0;padding:14px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;' + (row.is_read ? '' : 'border-left:4px solid var(--gold);') + '">' +
+          '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong>' + escapeAdminText(row.title) + '</strong><span style="font-size:12px;color:var(--ink-muted);">' + (row.is_read ? 'Đã đọc' : 'Chưa đọc') + '</span></div>' +
+          '<p style="font-size:13px;line-height:1.6;margin:8px 0;">' + escapeAdminText(row.message) + '</p>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:var(--ink-muted);">' + escapeAdminText(created) + '</span>' +
+          (!row.is_read ? '<button type="button" class="mini-btn" data-notification-read="' + escapeAdminText(row.id) + '">Đánh dấu đã đọc</button>' : '') +
+          '</div></article>';
+      }).join("");
     }
 
     async function loadMemberChangeHistory() {
@@ -3380,6 +3433,23 @@
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
       document.getElementById("refreshCatalogChangeRequestsBtn").addEventListener("click", loadCatalogChangeRequests);
       document.getElementById("refreshMemberHistoryBtn").addEventListener("click", loadMemberChangeHistory);
+      document.getElementById("refreshMemberNotificationsBtn").addEventListener("click", loadMemberNotifications);
+      document.getElementById("memberNotificationsList").addEventListener("click", async event => {
+        const button = event.target.closest("[data-notification-read]");
+        if (!button || !currentAuthUser) return;
+        button.disabled = true;
+        const { error } = await supabaseClient
+          .from("member_notifications")
+          .update({ is_read: true })
+          .eq("id", button.dataset.notificationRead)
+          .eq("user_id", currentAuthUser.id);
+        if (error) {
+          button.disabled = false;
+          document.getElementById("memberNotificationsFeedback").textContent = "Chưa cập nhật được trạng thái đã đọc: " + error.message;
+          return;
+        }
+        await loadMemberNotifications();
+      });
       document.getElementById("adminRequestSearch").addEventListener("input", renderAdminRequests);
       document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);

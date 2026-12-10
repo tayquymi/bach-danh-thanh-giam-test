@@ -1046,6 +1046,7 @@
       <button type="button" class="tab-btn" data-tab="search">Tra cứu danh tự</button>
       <button type="button" class="tab-btn" data-tab="register">Đăng ký danh tự</button>
       <button type="button" class="tab-btn" data-tab="catalog">Bách danh lục</button>
+      <button type="button" class="tab-btn" data-tab="history" id="memberHistoryTabBtn" style="display:none;">Lịch sử yêu cầu</button>
       <button type="button" class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">Quản trị</button>
     </nav>
 
@@ -1291,6 +1292,20 @@
       </div>
     </section>
 
+
+    <section class="panel" id="panel-history">
+      <div class="section-head">
+        <span class="section-hanzi">記錄 ·</span>
+        <h2 class="section-title">Lịch sử yêu cầu của tôi</h2>
+        <p class="section-sub">Theo dõi các yêu cầu chỉnh sửa hoặc xóa danh tự đã gửi và kết quả xét duyệt.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+        <button type="button" class="mini-btn" id="refreshMemberHistoryBtn">↻ Tải lịch sử</button>
+        <span id="memberHistoryCount" style="font-size:13px;color:var(--ink-muted);"></span>
+      </div>
+      <div id="memberHistoryFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
+      <div id="memberHistoryList"></div>
+    </section>
 
     <section class="panel" id="panel-admin">
       <div class="section-head">
@@ -1611,6 +1626,9 @@
       const openBtn = document.getElementById("authOpenBtn");
       const outBtn = document.getElementById("authSignOutBtn");
       const adminTab = document.getElementById("adminTabBtn");
+      const historyTab = document.getElementById("memberHistoryTabBtn");
+      if (historyTab) historyTab.style.display = user ? "inline-block" : "none";
+      if (user) loadMemberChangeHistory();
       if (status) status.textContent = user ? `Đã đăng nhập: ${user.email || "thành viên"}` : "Chưa đăng nhập";
       if (openBtn) openBtn.textContent = user ? "Tài khoản" : "Đăng nhập / Đăng ký";
       if (outBtn) outBtn.style.display = user ? "inline-block" : "none";
@@ -1844,6 +1862,47 @@
         ? "Đã tải danh sách yêu cầu sửa / xóa. Với yêu cầu đang chờ, Admin có thể xem chi tiết, duyệt hoặc từ chối."
         : "Chưa có yêu cầu sửa hoặc xóa nào.";
       renderCatalogChangeRequests();
+    }
+
+    async function loadMemberChangeHistory() {
+      const list = document.getElementById("memberHistoryList");
+      const feedback = document.getElementById("memberHistoryFeedback");
+      const count = document.getElementById("memberHistoryCount");
+      if (!list || !feedback || !count) return;
+      if (!currentAuthUser) {
+        feedback.textContent = "Vui lòng đăng nhập để xem lịch sử yêu cầu.";
+        list.innerHTML = "";
+        count.textContent = "";
+        return;
+      }
+      feedback.textContent = "Đang tải lịch sử yêu cầu…";
+      const { data, error } = await supabaseClient
+        .from("catalog_change_requests")
+        .select("id,record_id,request_type,current_snapshot,proposed_data,reason,review_status,review_note,submitted_at,reviewed_at")
+        .eq("applicant_id", currentAuthUser.id)
+        .order("submitted_at", { ascending: false });
+      if (error) {
+        feedback.textContent = "Chưa tải được lịch sử: " + error.message;
+        return;
+      }
+      const rows = data || [];
+      const statuses = { pending: "Chờ Admin xét duyệt", approved: "Đã duyệt", rejected: "Đã từ chối" };
+      const types = { edit: "Yêu cầu chỉnh sửa", delete: "Yêu cầu xóa" };
+      count.textContent = "Tổng số yêu cầu: " + rows.length;
+      feedback.textContent = rows.length ? "Đây là các yêu cầu bạn đã gửi." : "Bạn chưa gửi yêu cầu chỉnh sửa hoặc xóa nào.";
+      list.innerHTML = rows.map(row => {
+        const snapshot = row.current_snapshot || {};
+        const submitted = row.submitted_at ? new Date(row.submitted_at).toLocaleString("vi-VN") : "Không rõ";
+        const reviewed = row.reviewed_at ? new Date(row.reviewed_at).toLocaleString("vi-VN") : "";
+        const status = statuses[row.review_status] || row.review_status || "Chưa rõ";
+        const color = row.review_status === "approved" ? "var(--jade)" : row.review_status === "rejected" ? "var(--crimson)" : "var(--gold-dark)";
+        return '<article class="admin-request-card" style="margin:10px 0;padding:14px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">' +
+          '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong>' + escapeAdminText(types[row.request_type] || "Yêu cầu") + ' · ' + escapeAdminText(snapshot.name || "Danh tự") + '</strong><strong style="color:' + color + ';">' + escapeAdminText(status) + '</strong></div>' +
+          '<div style="font-size:13px;color:var(--ink-muted);margin-top:7px;">Gửi lúc: ' + escapeAdminText(submitted) + (reviewed ? ' · Xét duyệt lúc: ' + escapeAdminText(reviewed) : '') + '</div>' +
+          '<div style="font-size:13px;margin-top:7px;">Lý do: ' + escapeAdminText(row.reason || "—") + '</div>' +
+          (row.review_note ? '<div style="font-size:13px;margin-top:7px;">Phản hồi Admin: ' + escapeAdminText(row.review_note) + '</div>' : '') +
+          '</article>';
+      }).join("");
     }
 
     function showPasswordRecoveryPanel(message = "") {
@@ -3320,6 +3379,7 @@
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
       document.getElementById("refreshCatalogChangeRequestsBtn").addEventListener("click", loadCatalogChangeRequests);
+      document.getElementById("refreshMemberHistoryBtn").addEventListener("click", loadMemberChangeHistory);
       document.getElementById("adminRequestSearch").addEventListener("input", renderAdminRequests);
       document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);

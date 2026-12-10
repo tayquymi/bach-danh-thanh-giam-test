@@ -1813,6 +1813,9 @@
           '<br>Lý do: ' + escapeAdminText(row.reason || "Không có") +
           '<br>Gửi lúc: ' + escapeAdminText(submitted) + '</div>' +
           '<button type="button" class="admin-detail-btn" data-change-detail-toggle>＋ Xem thông tin chi tiết</button>' +
+          (row.review_status === "pending" ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">' +
+            '<button type="button" class="mini-btn" data-change-decision="approved">Duyệt yêu cầu</button>' +
+            '<button type="button" class="mini-btn" data-change-decision="rejected">Từ chối</button></div>' : '') +
           details + '</article>';
       }).join("");
     }
@@ -1838,7 +1841,7 @@
       }
       catalogChangeRequestsCache = data || [];
       feedback.textContent = catalogChangeRequestsCache.length
-        ? "Đã tải danh sách yêu cầu sửa / xóa. Hiện tại chỉ xem chi tiết; thao tác duyệt sẽ được bổ sung sau khi thống nhất cách áp dụng sửa hoặc gỡ hồ sơ."
+        ? "Đã tải danh sách yêu cầu sửa / xóa. Với yêu cầu đang chờ, Admin có thể xem chi tiết, duyệt hoặc từ chối."
         : "Chưa có yêu cầu sửa hoặc xóa nào.";
       renderCatalogChangeRequests();
     }
@@ -3321,7 +3324,38 @@
       document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestStatus").addEventListener("change", renderAdminRequests);
-      document.getElementById("catalogChangeRequestsList").addEventListener("click", event => {
+      document.getElementById("catalogChangeRequestsList").addEventListener("click", async event => {
+        const decisionButton = event.target.closest("[data-change-decision]");
+        if (decisionButton) {
+          const card = decisionButton.closest("[data-change-request-id]");
+          const requestId = card?.dataset.changeRequestId;
+          const decision = decisionButton.dataset.changeDecision;
+          const request = catalogChangeRequestsCache.find(row => row.id === requestId);
+          if (!request || request.review_status !== "pending") return;
+          const actionLabel = decision === "approved" ? "DUYỆT" : "TỪ CHỐI";
+          const subject = request.request_type === "edit" ? "yêu cầu sửa" : "yêu cầu xóa";
+          if (!confirm("Bạn xác nhận " + actionLabel + " " + subject + " của hồ sơ “" + ((request.current_snapshot || {}).name || "không rõ tên") + "”?")) return;
+          const reviewNote = (prompt("Ghi chú xử lý (có thể để trống):") || "").trim();
+          decisionButton.disabled = true;
+          const feedback = document.getElementById("catalogChangeRequestsFeedback");
+          feedback.textContent = "Đang xử lý yêu cầu…";
+          try {
+            const { error } = await supabaseClient.rpc("review_catalog_change_request", {
+              p_request_id: requestId,
+              p_decision: decision,
+              p_review_note: reviewNote || null
+            });
+            if (error) throw error;
+            feedback.textContent = decision === "approved"
+              ? (request.request_type === "delete" ? "Đã duyệt. Hồ sơ được ẩn khỏi Bách danh lục và vẫn được lưu trong hệ thống." : "Đã duyệt và cập nhật hồ sơ theo nội dung đề xuất.")
+              : "Đã từ chối yêu cầu. Hồ sơ gốc được giữ nguyên.";
+            await loadCatalogChangeRequests();
+          } catch (error) {
+            feedback.textContent = "Chưa xử lý được yêu cầu: " + (error.message || "Lỗi không xác định.");
+            decisionButton.disabled = false;
+          }
+          return;
+        }
         const button = event.target.closest("[data-change-detail-toggle]");
         if (!button) return;
         const detail = button.closest("[data-change-request-id]")?.querySelector(".admin-request-detail");

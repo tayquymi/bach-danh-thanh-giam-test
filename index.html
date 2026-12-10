@@ -1324,6 +1324,20 @@
       </div>
       <div id="adminFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
       <div id="adminRequestsList"></div>
+
+      <div style="border-top:1px solid var(--paper-border);margin-top:24px;padding-top:20px;">
+        <div class="section-head">
+          <span class="section-hanzi">更改 ·</span>
+          <h3 class="section-title" style="font-size:25px;">Yêu cầu chỉnh sửa / xóa</h3>
+          <p class="section-sub">Các yêu cầu do thành viên gửi từ Bách danh lục. Hồ sơ gốc vẫn được giữ nguyên trong thời gian chờ xét duyệt.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+          <button type="button" class="mini-btn" id="refreshCatalogChangeRequestsBtn">↻ Tải yêu cầu sửa / xóa</button>
+          <span id="catalogChangeRequestCount" style="font-size:13px;color:var(--ink-muted);"></span>
+        </div>
+        <div id="catalogChangeRequestsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
+        <div id="catalogChangeRequestsList"></div>
+      </div>
     </section>
 
     <footer class="site-footer">
@@ -1628,7 +1642,7 @@
       currentProfileRole = data?.role || "member";
       const canManage = ["admin", "super_admin"].includes(currentProfileRole);
       if (adminTab) adminTab.style.display = canManage ? "inline-block" : "none";
-      if (canManage) loadPendingAdminRequests();
+      if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); }
     }
 
     function escapeAdminText(value) {
@@ -1741,6 +1755,92 @@
       adminRequestsCache = data || [];
       feedback.textContent = adminRequestsCache.length ? "Đã tải toàn bộ hồ sơ đăng ký." : "Hiện chưa có hồ sơ đăng ký nào.";
       renderAdminRequests();
+    }
+
+    let catalogChangeRequestsCache = [];
+
+    function formatCatalogChangeValue(value) {
+      if (value === null || value === undefined || value === "") return "—";
+      if (typeof value === "object") return JSON.stringify(value, null, 2);
+      return String(value);
+    }
+
+    function renderCatalogChangeRequests() {
+      const list = document.getElementById("catalogChangeRequestsList");
+      const count = document.getElementById("catalogChangeRequestCount");
+      if (!list || !count) return;
+      const pending = catalogChangeRequestsCache.filter(row => row.review_status === "pending").length;
+      count.textContent = "Tổng: " + catalogChangeRequestsCache.length + " · Chờ xét duyệt: " + pending;
+      if (!catalogChangeRequestsCache.length) {
+        list.innerHTML = '<p style="padding:14px;color:var(--ink-muted);text-align:center;">Chưa có yêu cầu sửa hoặc xóa nào.</p>';
+        return;
+      }
+      const labels = {
+        code: "Mã danh tự", name: "Danh tự Hán–Việt", hanzi: "Chữ Hán",
+        owner: "Chủ danh", categoryType: "Danh loại", fbLink: "Facebook chủ danh",
+        createdDate: "Ngày khai lập", usageProof: "Minh chứng khai lập",
+        exclusiveStatus: "Danh trạng", exclusiveDate: "Ngày xác nhận độc quyền",
+        proof: "Minh chứng độc quyền", note: "Lưu ký"
+      };
+      list.innerHTML = catalogChangeRequestsCache.map(row => {
+        const oldData = row.current_snapshot || {};
+        const newData = row.proposed_data || {};
+        const isEdit = row.request_type === "edit";
+        const kind = isEdit ? "Yêu cầu sửa" : "Yêu cầu xóa";
+        const statusLabels = { pending: "Chờ xét duyệt", approved: "Đã duyệt", rejected: "Đã từ chối" };
+        const status = statusLabels[row.review_status] || row.review_status || "Chưa rõ";
+        const submitted = row.submitted_at ? new Date(row.submitted_at).toLocaleString("vi-VN") : "Không rõ";
+        const oldRows = Object.keys(labels).map(key =>
+          '<div class="admin-detail-row"><span class="admin-detail-label">' + labels[key] + ':</span> ' + escapeAdminText(formatCatalogChangeValue(oldData[key])) + '</div>'
+        ).join("");
+        const newRows = isEdit ? Object.keys(labels).map(key =>
+          '<div class="admin-detail-row"><span class="admin-detail-label">' + labels[key] + ':</span> ' + escapeAdminText(formatCatalogChangeValue(newData[key])) + '</div>'
+        ).join("") : '<div class="admin-detail-row">Thành viên đề nghị gỡ hồ sơ khỏi Bách danh lục.</div>';
+        const details = '<div class="admin-request-detail" hidden>' +
+          '<div class="admin-detail-row"><strong>Thông tin hiện tại</strong></div>' + oldRows +
+          '<div class="admin-detail-row" style="margin-top:12px;"><strong>' + (isEdit ? "Nội dung đề xuất" : "Nội dung yêu cầu") + '</strong></div>' + newRows +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Mã hồ sơ Supabase:</span> ' + escapeAdminText(row.record_id) + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Mã yêu cầu:</span> ' + escapeAdminText(row.id) + '</div>' +
+          '<div class="admin-detail-row"><span class="admin-detail-label">Mã tài khoản gửi:</span> ' + escapeAdminText(row.applicant_id) + '</div>' +
+          (row.review_note ? '<div class="admin-detail-row"><span class="admin-detail-label">Ghi chú Admin:</span> ' + escapeAdminText(row.review_note) + '</div>' : '') +
+          '</div>';
+        return '<article class="admin-request-card" data-change-request-id="' + escapeAdminText(row.id) + '">' +
+          '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+          '<div class="admin-request-title">' + escapeAdminText(kind) + ' · ' + escapeAdminText(oldData.name || "Danh tự") + '</div>' +
+          '<span class="admin-status">' + escapeAdminText(status) + '</span></div>' +
+          '<div class="admin-request-meta">Chủ danh: ' + escapeAdminText(oldData.owner || "—") +
+          ' · Mã danh tự: ' + escapeAdminText(oldData.code || "—") +
+          '<br>Lý do: ' + escapeAdminText(row.reason || "Không có") +
+          '<br>Gửi lúc: ' + escapeAdminText(submitted) + '</div>' +
+          '<button type="button" class="admin-detail-btn" data-change-detail-toggle>＋ Xem thông tin chi tiết</button>' +
+          details + '</article>';
+      }).join("");
+    }
+
+    async function loadCatalogChangeRequests() {
+      const list = document.getElementById("catalogChangeRequestsList");
+      const feedback = document.getElementById("catalogChangeRequestsFeedback");
+      const count = document.getElementById("catalogChangeRequestCount");
+      if (!list || !feedback || !count) return;
+      if (!["admin", "super_admin"].includes(currentProfileRole)) {
+        feedback.textContent = "Tài khoản hiện tại không có quyền quản trị.";
+        return;
+      }
+      feedback.textContent = "Đang tải yêu cầu sửa / xóa…";
+      const { data, error } = await supabaseClient
+        .from("catalog_change_requests")
+        .select("id,record_id,applicant_id,request_type,current_snapshot,proposed_data,reason,review_status,review_note,submitted_at,reviewed_at")
+        .order("submitted_at", { ascending: false });
+      if (error) {
+        feedback.textContent = "Chưa tải được yêu cầu sửa / xóa: " + error.message;
+        count.textContent = "";
+        return;
+      }
+      catalogChangeRequestsCache = data || [];
+      feedback.textContent = catalogChangeRequestsCache.length
+        ? "Đã tải danh sách yêu cầu sửa / xóa. Hiện tại chỉ xem chi tiết; thao tác duyệt sẽ được bổ sung sau khi thống nhất cách áp dụng sửa hoặc gỡ hồ sơ."
+        : "Chưa có yêu cầu sửa hoặc xóa nào.";
+      renderCatalogChangeRequests();
     }
 
     function showPasswordRecoveryPanel(message = "") {
@@ -3216,10 +3316,19 @@
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
+      document.getElementById("refreshCatalogChangeRequestsBtn").addEventListener("click", loadCatalogChangeRequests);
       document.getElementById("adminRequestSearch").addEventListener("input", renderAdminRequests);
       document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestStatus").addEventListener("change", renderAdminRequests);
+      document.getElementById("catalogChangeRequestsList").addEventListener("click", event => {
+        const button = event.target.closest("[data-change-detail-toggle]");
+        if (!button) return;
+        const detail = button.closest("[data-change-request-id]")?.querySelector(".admin-request-detail");
+        if (!detail) return;
+        detail.hidden = !detail.hidden;
+        button.textContent = detail.hidden ? "＋ Xem thông tin chi tiết" : "－ Thu gọn chi tiết";
+      });
       document.getElementById("adminRequestsList").addEventListener("click", event => {
         const approveButton = event.target.closest("[data-admin-approve]");
         if (approveButton) {

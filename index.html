@@ -1517,7 +1517,7 @@
     </div>
   </div>
 
-  <!-- Modal gửi yêu cầu xóa về Google Sheets -->
+  <!-- Modal gửi yêu cầu xóa hồ sơ -->
   <div class="modal-backdrop" id="deleteRequestModal" role="dialog" aria-modal="true" aria-labelledby="deleteRequestModalTitle">
     <div class="modal-card">
       <h3 id="deleteRequestModalTitle" style="margin: 0 0 8px; font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--crimson-dark);">
@@ -1526,11 +1526,6 @@
       <div class="summary-snapshot" id="deleteTargetSnapshot"></div>
 
       <form id="deleteRequestForm">
-        <div class="field-group">
-          <label class="field-label" for="delContactInput">Tên chủ sở hữu &amp; Link Facebook đối chiếu <span class="req">*</span></label>
-          <input type="text" id="delContactInput" class="input-control" placeholder="Ví dụ: Tây Quý Mi — https://facebook.com/..." required />
-        </div>
-
         <div class="field-group">
           <label class="field-label" for="delReasonInput">Lý do cần xóa <span class="req">*</span></label>
           <textarea id="delReasonInput" class="textarea-control" style="min-height: 80px;" placeholder="Nêu rõ lý do đề nghị xóa hồ sơ..." required></textarea>
@@ -2177,23 +2172,32 @@
       document.getElementById("editRequestModal").classList.remove("open");
     }
 
+    async function getSignedInMemberForCatalogRequest() {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      const user = data.session?.user;
+      if (!user) {
+        const feedback = document.getElementById("authFeedback");
+        if (feedback) feedback.textContent = "Vui lòng đăng nhập tài khoản thành viên để gửi yêu cầu sửa hoặc xóa.";
+        document.getElementById("authModal").classList.add("open");
+        return null;
+      }
+      return user;
+    }
+
     async function handleDirectEditRequestSubmit(e) {
       e.preventDefault();
       if (!activeEditTarget) return;
-
       const target = activeEditTarget;
       const isExclusive = document.getElementById("reqEditExclusive").value === "Đã độc quyền";
-      const proofLink = isExclusive
-        ? (document.getElementById("reqEditProofLink").value || "").trim()
-        : "";
-      const usageProofLink = (document.getElementById("reqEditUsageProofLink").value || "").trim();      const reason = document.getElementById("reqEditReason").value.trim();
-
+      const proofLink = isExclusive ? (document.getElementById("reqEditProofLink").value || "").trim() : "";
+      const usageProofLink = (document.getElementById("reqEditUsageProofLink").value || "").trim();
+      const reason = document.getElementById("reqEditReason").value.trim();
+      if (!target.id) { alert("Không xác định được hồ sơ trên hệ thống. Vui lòng tải lại trang rồi thử lại."); return; }
       if (isExclusive && !proofLink) {
         alert("Vui lòng nhập link bằng chứng độc quyền khi chọn trạng thái Đã độc quyền.");
-        document.getElementById("reqEditProofLink").focus();
-        return;
+        document.getElementById("reqEditProofLink").focus(); return;
       }
-
       const updatedRecord = {
         code: target.code || "",
         categoryType: normalizeCategoryType(document.getElementById("reqEditCategory").value),
@@ -2204,56 +2208,37 @@
         createdDate: document.getElementById("reqEditCreated").value || target.createdDate || getTodayIso(),
         usageProof: usageProofLink,
         exclusiveStatus: document.getElementById("reqEditExclusive").value,
-        exclusiveDate: isExclusive
-          ? (target.exclusiveDate || getTodayIso())
-          : "",
+        exclusiveDate: isExclusive ? (target.exclusiveDate || getTodayIso()) : "",
         note: document.getElementById("reqEditNote").value.trim(),
         proof: proofLink
       };
-
-      if (!updatedRecord.name || !updatedRecord.owner || !updatedRecord.fbLink || !reason) return;
-
-      const scriptUrl = getScriptUrl();
-      if (!scriptUrl) {
-        alert("Chưa cấu hình URL Google Apps Script để gửi yêu cầu.");
-        return;
+      if (!updatedRecord.name || !updatedRecord.owner || !updatedRecord.fbLink || !reason) {
+        alert("Vui lòng điền đầy đủ tên danh tự, chủ sở hữu, Facebook và lý do sửa."); return;
       }
-
       const btn = document.getElementById("submitEditRequestBtn");
-      btn.disabled = true;
-      btn.textContent = "Đang gửi yêu cầu đăng...";
-
+      btn.disabled = true; btn.textContent = "Đang gửi...";
       try {
-        await fetch(scriptUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "request_change",
-            request: {
-              requestType: "Yêu cầu sửa",
-              code: target.code || "",
-              targetName: target.name || "",
-              targetOwner: target.owner || "",
-              reason,
-              proof: updatedRecord.proof,
-              usageProof: updatedRecord.usageProof,
-              updatedRecordJson: JSON.stringify(updatedRecord)
-            }
-          })
+        const user = await getSignedInMemberForCatalogRequest();
+        if (!user) return;
+        const currentSnapshot = {
+          code: target.code || "", name: target.name || "", hanzi: target.hanzi || "",
+          owner: target.owner || "", categoryType: target.categoryType || "",
+          fbLink: target.fbLink || "", createdDate: target.createdDate || "",
+          usageProof: target.usageProof || "", exclusiveStatus: target.exclusiveStatus || "",
+          exclusiveDate: target.exclusiveDate || "", proof: target.proof || "", note: target.note || ""
+        };
+        const { error } = await supabaseClient.from("catalog_change_requests").insert({
+          record_id: target.id, applicant_id: user.id, request_type: "edit",
+          current_snapshot: currentSnapshot, proposed_data: updatedRecord, reason, review_status: "pending"
         });
-
-        const currentName = target.name;
+        if (error) throw error;
+        const oldName = target.name || "danh tự";
         closeDirectEditRequestModal();
-        openRequestVerifyNotice(`<div class="level-group" style="border-color: var(--jade); background: var(--jade-bg); color: var(--jade); margin-bottom: 0;">
-          ✓ Đã gửi yêu cầu sửa hồ sơ "<strong>${escapeHtml(currentName)}</strong>" (đề xuất thành "<strong>${escapeHtml(updatedRecord.name)}</strong>") sang tab <strong>Yêu cầu</strong> trên Google Sheets. Vui lòng hoàn tất xác thực qua tin nhắn Facebook để yêu cầu được xét duyệt.
-        </div>`);
+        alert("Đã gửi yêu cầu sửa hồ sơ “" + oldName + "” thành “" + updatedRecord.name + "”. Yêu cầu đang chờ Admin xét duyệt; danh tự trong Bách danh lục chưa bị thay đổi.");
       } catch (err) {
-        alert("Gửi yêu cầu chưa thành công, bạn vui lòng thử lại.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Gửi yêu cầu đăng";
-      }
+        console.error("Catalog edit request error:", err);
+        alert("Chưa gửi được yêu cầu sửa. Vui lòng thử lại. " + (err.message || ""));
+      } finally { btn.disabled = false; btn.textContent = "Gửi yêu cầu sửa"; }
     }
 
     function openDeleteRequestModal(record) {
@@ -2261,7 +2246,7 @@
       document.getElementById("deleteTargetSnapshot").innerHTML = `
         <strong>Hồ sơ cần xóa:</strong> ${escapeHtml(record.code || "NO. ---")} · <strong>${escapeHtml(record.name)}</strong> ${record.hanzi ? `(${escapeHtml(record.hanzi)})` : ""}<br/>
         <strong>Chủ danh hiện tại:</strong> ${escapeHtml(record.owner || "Chưa rõ")}
-      `;      document.getElementById("delContactInput").value = "";
+      `;
       document.getElementById("delReasonInput").value = "";
       document.getElementById("deleteRequestModal").classList.add("open");
     }
@@ -2274,52 +2259,34 @@
     async function handleDeleteRequestSubmit(e) {
       e.preventDefault();
       if (!activeDeleteTarget) return;
-
       const record = activeDeleteTarget;
-      const contact = document.getElementById("delContactInput").value.trim();
       const reason = document.getElementById("delReasonInput").value.trim();
-      if (!contact || !reason) return;
-
-      const scriptUrl = getScriptUrl();
-      if (!scriptUrl) {
-        alert("Chưa cấu hình URL Google Apps Script để gửi yêu cầu.");
-        return;
-      }
-
+      if (!record.id) { alert("Không xác định được hồ sơ trên hệ thống. Vui lòng tải lại trang rồi thử lại."); return; }
+      if (!reason) { alert("Vui lòng nêu lý do đề nghị xóa hồ sơ."); return; }
       const btn = document.getElementById("submitDeleteRequestBtn");
-      btn.disabled = true;
-      btn.textContent = "Đang gửi...";
-
+      btn.disabled = true; btn.textContent = "Đang gửi...";
       try {
-        await fetch(scriptUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "request_change",
-            request: {
-              requestType: "Yêu cầu xóa",
-              code: record.code || "",
-              targetName: record.name || "",
-              targetOwner: record.owner || "",
-              reason: `[Liên hệ: ${contact}] ${reason}`,
-              proof: "",
-              updatedRecordJson: ""
-            }
-          })
+        const user = await getSignedInMemberForCatalogRequest();
+        if (!user) return;
+        const currentSnapshot = {
+          code: record.code || "", name: record.name || "", hanzi: record.hanzi || "",
+          owner: record.owner || "", categoryType: record.categoryType || "",
+          fbLink: record.fbLink || "", createdDate: record.createdDate || "",
+          usageProof: record.usageProof || "", exclusiveStatus: record.exclusiveStatus || "",
+          exclusiveDate: record.exclusiveDate || "", proof: record.proof || "", note: record.note || ""
+        };
+        const { error } = await supabaseClient.from("catalog_change_requests").insert({
+          record_id: record.id, applicant_id: user.id, request_type: "delete",
+          current_snapshot: currentSnapshot, proposed_data: null, reason, review_status: "pending"
         });
-
-        const delName = record.name;
+        if (error) throw error;
+        const deletedName = record.name || "danh tự";
         closeDeleteRequestModal();
-        openRequestVerifyNotice(`<div class="level-group" style="border-color: var(--jade); background: var(--jade-bg); color: var(--jade); margin-bottom: 0;">
-          ✓ Đã gửi yêu cầu xóa hồ sơ "<strong>${escapeHtml(delName)}</strong>" vào tab <strong>Yêu cầu</strong> trên Google Sheets. Vui lòng hoàn tất xác thực qua tin nhắn Facebook để yêu cầu được xét duyệt.
-        </div>`);
+        alert("Đã gửi yêu cầu xóa hồ sơ “" + deletedName + "”. Yêu cầu đang chờ Admin xét duyệt; hồ sơ vẫn được giữ nguyên trong Bách danh lục.");
       } catch (err) {
-        alert("Gửi yêu cầu chưa thành công, bạn vui lòng thử lại.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Gửi yêu cầu xóa";
-      }
+        console.error("Catalog delete request error:", err);
+        alert("Chưa gửi được yêu cầu xóa. Vui lòng thử lại. " + (err.message || ""));
+      } finally { btn.disabled = false; btn.textContent = "Gửi yêu cầu xóa"; }
     }
 
     function tokenizeSyllables(name) {

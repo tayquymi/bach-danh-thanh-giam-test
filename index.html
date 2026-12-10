@@ -1644,7 +1644,7 @@
       const historyTab = document.getElementById("memberHistoryTabBtn");
       const notificationsTab = document.getElementById("memberNotificationsTabBtn");
       if (historyTab) historyTab.style.display = user ? "inline-block" : "none";
-      if (notificationsTab) notificationsTab.style.display = user ? "inline-block" : "none";
+      if (notificationsTab) { notificationsTab.style.display = user ? "inline-block" : "none"; notificationsTab.textContent = "Thông báo"; }
       if (user) { loadMemberChangeHistory(); loadMemberNotifications(); }
       if (status) status.textContent = user ? `Đã đăng nhập: ${user.email || "thành viên"}` : "Chưa đăng nhập";
       if (openBtn) openBtn.textContent = user ? "Tài khoản" : "Đăng nhập / Đăng ký";
@@ -1904,6 +1904,8 @@
       }
       const rows = data || [];
       const unread = rows.filter(row => !row.is_read).length;
+      const notificationsTab = document.getElementById("memberNotificationsTabBtn");
+      if (notificationsTab) notificationsTab.textContent = unread ? "Thông báo (" + unread + ")" : "Thông báo";
       count.textContent = "Tổng: " + rows.length + " · Chưa đọc: " + unread;
       feedback.textContent = rows.length ? "Thông báo mới sẽ xuất hiện tại đây sau khi Admin xử lý yêu cầu." : "Bạn chưa có thông báo nào.";
       list.innerHTML = rows.map(row => {

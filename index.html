@@ -1428,6 +1428,7 @@
       <h3 id="authModalTitle" style="margin:0 0 8px;font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--crimson-dark);">Tài khoản thành viên</h3>
       <p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);line-height:1.6;">Đăng nhập hoặc tạo tài khoản để gửi hồ sơ lưu danh và theo dõi quá trình xét duyệt.</p>
       <form id="authForm">
+        <div class="field-group" id="authDisplayNameGroup" style="display:none;"><label class="field-label" for="authDisplayName">Tên tài khoản hiển thị</label><input id="authDisplayName" class="input-control" type="text" maxlength="80" autocomplete="nickname" placeholder="Tên bạn muốn mọi người nhìn thấy"></div>
         <div class="field-group"><label class="field-label" for="authEmail">Email</label><input id="authEmail" class="input-control" type="email" autocomplete="email" required placeholder="email@example.com"></div>
         <div class="field-group"><label class="field-label" for="authPassword">Mật khẩu</label><input id="authPassword" class="input-control" type="password" autocomplete="current-password" minlength="6" required placeholder="Tối thiểu 6 ký tự"></div>
         <div style="display:flex;justify-content:flex-start;margin:4px 0 8px;">
@@ -1670,6 +1671,7 @@
 
     let currentAuthUser = null;
     let currentProfileRole = "member";
+    let currentDisplayName = "";
     let adminRequestsCache = [];
 
     function setAuthFeedback(message, isError = false) {
@@ -1690,8 +1692,9 @@
       const notificationsTab = document.getElementById("memberNotificationsTabBtn");
       if (historyTab) historyTab.style.display = user ? "inline-block" : "none";
       if (notificationsTab) { notificationsTab.style.display = user ? "inline-block" : "none"; notificationsTab.textContent = "Thông báo"; }
+      if (!user) currentDisplayName = "";
       if (user) { loadMemberChangeHistory(); loadMemberNotifications(); }
-      if (status) status.textContent = user ? `Đã đăng nhập: ${user.email || "thành viên"}` : "Chưa đăng nhập";
+      if (status) status.textContent = user ? `Đã đăng nhập: ${currentDisplayName || "Thành viên"}` : "Chưa đăng nhập";
       if (openBtn) openBtn.textContent = user ? "Tài khoản" : "Đăng nhập / Đăng ký";
       if (outBtn) outBtn.style.display = user ? "inline-block" : "none";
       if (!user) {
@@ -1710,7 +1713,7 @@
       }
       const { data, error } = await supabaseClient
         .from("profiles")
-        .select("role")
+        .select("role,display_name")
         .eq("id", user.id)
         .maybeSingle();
       if (error) {
@@ -1720,6 +1723,9 @@
         return;
       }
       currentProfileRole = data?.role || "member";
+      currentDisplayName = String(data?.display_name || user.user_metadata?.display_name || "").trim();
+      const status = document.getElementById("authStatusText");
+      if (status) status.textContent = "Đã đăng nhập: " + (currentDisplayName || "Thành viên");
       const canManage = ["admin", "super_admin"].includes(currentProfileRole);
       if (adminTab) adminTab.style.display = canManage ? "inline-block" : "none";
       if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); loadNameExclusivityReviews(); loadAdminAuditLogs(); }
@@ -2080,9 +2086,15 @@
       }
 
       const rows = data || [];
+      const actorIds = [...new Set(rows.map(row => row.actor_id).filter(Boolean))];
+      const actorNames = {};
+      if (actorIds.length) {
+        const { data: profiles } = await supabaseClient.from("profiles").select("id,display_name").in("id", actorIds);
+        (profiles || []).forEach(profile => { actorNames[profile.id] = profile.display_name; });
+      }
       count.textContent = "Hiển thị " + rows.length + " / tối đa 100 hoạt động gần nhất";
       feedback.textContent = rows.length
-        ? "Nhật ký được sắp xếp từ mới nhất đến cũ nhất. ID tài khoản là mã người thực hiện thao tác."
+        ? "Nhật ký được sắp xếp từ mới nhất đến cũ nhất. Tên tài khoản được lấy từ hồ sơ thành viên."
         : "Chưa có hoạt động nào được ghi vào nhật ký.";
 
       const actionLabels = {
@@ -2101,13 +2113,13 @@
         const details = row.details && typeof row.details === "object" ? row.details : {};
         const when = row.created_at ? new Date(row.created_at).toLocaleString("vi-VN") : "—";
         const action = actionLabels[row.action] || row.action || "Hoạt động khác";
-        const decision = decisionLabels[details.decision] || decisionLabels[details.decision] || details.decision || "—";
+        const decision = decisionLabels[details.decision] || details.decision || (row.action === "approve_registration_request" ? "Đã duyệt" : "—");
         const requestType = details.request_type === "edit" ? "Chỉnh sửa" : details.request_type === "delete" ? "Xóa" : "";
         const subject = requestType ? "Yêu cầu " + requestType.toLowerCase() : "";
         const note = details.review_note || "";
         const code = details.catalog_code ? " · Mã danh lục: " + escapeAdminText(details.catalog_code) : "";
-        const target = row.target_id ? escapeAdminText(row.target_id) : "—";
-        const actor = row.actor_id ? escapeAdminText(row.actor_id) : "Không rõ";
+        const target = details.application_code ? escapeAdminText(details.application_code) : (row.target_id ? escapeAdminText(row.target_id) : "—");
+        const actor = row.actor_id ? escapeAdminText(actorNames[row.actor_id] || "Tài khoản quản trị") : "Không rõ";
         return '<article style="border:1px solid var(--paper-border);border-radius:10px;padding:13px;margin:10px 0;background:#fffdf9;">' +
           '<div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;">' +
             '<strong style="color:var(--crimson-dark);">' + escapeAdminText(action) + '</strong>' +
@@ -2115,7 +2127,7 @@
           '</div>' +
           '<div style="font-size:13px;line-height:1.7;margin-top:8px;color:var(--ink-muted);">' +
             '<div><strong>Thời gian:</strong> ' + escapeAdminText(when) + '</div>' +
-            '<div><strong>Người thực hiện (ID):</strong> ' + actor + '</div>' +
+            '<div><strong>Người thực hiện:</strong> ' + actor + '</div>' +
             (subject ? '<div><strong>Loại yêu cầu:</strong> ' + escapeAdminText(subject) + '</div>' : '') +
             '<div><strong>Mã hồ sơ liên quan:</strong> ' + target + code + '</div>' +
             (note ? '<div><strong>Ghi chú / lý do:</strong> ' + escapeAdminText(note) + '</div>' : '') +
@@ -2362,8 +2374,14 @@
     }
 
     async function signUpMember() {
+      const displayName = document.getElementById("authDisplayName").value.trim();
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
+      if (!displayName) {
+        setAuthFeedback("Vui lòng nhập tên tài khoản bạn muốn hiển thị.", true);
+        document.getElementById("authDisplayName").focus();
+        return;
+      }
       if (!email || password.length < 6) {
         setAuthFeedback("Vui lòng nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự.", true);
         return;
@@ -2371,7 +2389,7 @@
       const btn = document.getElementById("authSignUpBtn");
       btn.disabled = true;
       try {
-        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
         if (error) throw error;
         if (data.session) {
           refreshAuthUI(data.session.user);
@@ -3823,6 +3841,10 @@
       });
       document.getElementById("closeAuthModalBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("open"));
       document.getElementById("authSignUpBtn").addEventListener("click", signUpMember);
+      document.getElementById("authSignUpBtn").addEventListener("click", () => {
+        const group = document.getElementById("authDisplayNameGroup");
+        if (group) group.style.display = "block";
+      });
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);

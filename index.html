@@ -1414,6 +1414,116 @@
       .input-control,.textarea-control,.select-control { font-size:14px; }
     }
 
+  
+    /* Immersive xianxia landing + multi-section navigation */
+    :root {
+      --paper-bg:#edf0ef; --paper-card:#fbfcfa; --paper-warm:#e5e9e7;
+      --paper-border:#c7d0ce; --ink-main:#202b31; --ink-muted:#59686c;
+      --crimson:#8d303b; --crimson-dark:#57202b; --gold:#ad925d;
+      --gold-soft:#e4d8b9; --jade:#426d63;
+      --shadow-card:0 16px 42px rgba(28,43,49,.10);
+    }
+    body {
+      background-color:#e9eeed;
+      background-image:
+        radial-gradient(ellipse at 50% 4%,rgba(255,255,255,.98),transparent 48%),
+        radial-gradient(ellipse at 8% 34%,rgba(174,194,197,.30),transparent 32%),
+        radial-gradient(ellipse at 92% 62%,rgba(176,190,190,.22),transparent 34%),
+        linear-gradient(180deg,#e7edee 0%,#f8f9f7 30%,#e9eeeb 68%,#f8f8f5 100%);
+      color:var(--ink-main);
+    }
+    .top-fretwork {height:5px;background:linear-gradient(90deg,#17232d,#a48c5b,#25333d,#a48c5b,#17232d);border:0}
+    .container {max-width:1240px;padding:0 24px 64px}
+    .palace-roof-wrap {display:none}
+    .hero-frame {
+      min-height:510px; margin:0 -24px; padding:88px 7% 76px;
+      border:0; outline:0; border-radius:0; box-shadow:none;
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      overflow:hidden; isolation:isolate;
+      background:
+        radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.95) 0%,rgba(245,248,247,.86) 36%,rgba(216,226,226,.62) 68%,rgba(192,207,209,.55) 100%),
+        linear-gradient(180deg,#dce6e8,#f9faf8 55%,#dce5e4);
+      position:relative;
+    }
+    .hero-frame:before {
+      content:""; position:absolute; z-index:-1; inset:0;
+      background:
+        radial-gradient(ellipse at 8% 88%,rgba(68,91,94,.20),transparent 30%),
+        radial-gradient(ellipse at 92% 82%,rgba(65,81,86,.18),transparent 28%),
+        linear-gradient(180deg,transparent 60%,rgba(255,255,255,.48));
+      opacity:.95;
+    }
+    .hero-frame:after {
+      content:"山河"; position:absolute; z-index:-1; right:5%; bottom:-.24em;
+      font:clamp(150px,28vw,360px)/1 "Noto Serif SC",serif;
+      letter-spacing:-.16em; color:rgba(54,75,80,.055); pointer-events:none;
+    }
+    .hero-top-bar {width:100%;max-width:1000px;font-size:13px;letter-spacing:.14em}
+    .seal-badge {border-radius:0;border-color:var(--gold);color:#6e5b38;background:rgba(255,255,255,.38);padding:7px 13px}
+    .config-btn {border-radius:2px;padding:9px 15px;font-size:13px}
+    .ornament-divider {font-size:18px;letter-spacing:.32em;margin:24px 0 14px;color:#9b8054}
+    .hero-title {font-size:clamp(44px,7vw,78px);letter-spacing:.12em;color:#202a32;text-shadow:0 2px 18px rgba(255,255,255,.85)}
+    .hero-hanzi {font-size:clamp(22px,3vw,32px);letter-spacing:.45em;color:#9a8053;margin:15px 0}
+    .hero-sub {font-family:'Noto Serif SC',serif;font-size:18px;letter-spacing:.16em;color:#71323a}
+    .hero-desc {font-family:'Noto Serif SC',serif;font-size:16px;line-height:2;max-width:760px;color:#46575c}
+    .crimson-rule {width:210px;height:1px;background:linear-gradient(90deg,transparent,#a58c5c,transparent);margin:12px auto 22px}
+    .tabs-nav {
+      position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+      gap:20px;margin:0 -24px 26px;padding:13px 4%;
+      border:0;border-radius:0;background:rgba(24,34,43,.97);
+      box-shadow:0 8px 24px rgba(14,24,31,.18);backdrop-filter:blur(12px)
+    }
+    .nav-brand {display:flex;align-items:center;gap:12px;color:#f2ead8;white-space:nowrap}
+    .nav-brand-seal {display:grid;place-items:center;width:42px;height:42px;border:1px solid #ad925d;color:#d9c79e;font:26px 'Noto Serif SC',serif}
+    .nav-brand b {display:block;font:600 13px 'Noto Serif SC',serif;letter-spacing:.13em}
+    .nav-brand small {display:block;margin-top:4px;color:#b8b2a4;font:10px 'Noto Serif SC',serif;letter-spacing:.14em}
+    .nav-links {display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+    .tab-btn {color:#e2e0d8;border-radius:0;padding:13px 17px;font:500 14px 'Noto Serif SC',serif;letter-spacing:.06em;white-space:nowrap}
+    .tab-btn:hover {color:#e3c98e;background:rgba(255,255,255,.06)}
+    .tab-btn.active {background:transparent;color:#e5cb91;box-shadow:inset 0 -2px #b79b65}
+    .stats-grid {gap:1px;margin:0 0 22px;background:#cbd3d1;border:1px solid #cbd3d1}
+    .stat-card {border:0;border-radius:0;background:rgba(250,251,249,.92);box-shadow:none;padding:23px 16px}
+    .stat-value {font-size:38px;color:#35434a}
+    .stat-label {font:13px 'Noto Serif SC',serif;letter-spacing:.08em;color:#687578}
+    .sync-bar {border-radius:0;background:rgba(255,255,255,.62);border:1px solid #d0d8d5;padding:12px 16px;font-size:13px}
+    .panel {margin-top:0;padding:34px 38px;border:1px solid rgba(177,190,187,.72);border-radius:2px;background:rgba(251,252,250,.94);box-shadow:0 14px 36px rgba(30,48,52,.07)}
+    .notice-doc-banner,.notice-chapter,.notice-closing,.group-box,.rules-box {border-radius:2px}
+    .notice-doc-banner {background:linear-gradient(135deg,#e9eeeb,#f9faf7);border-color:#c6d0cb}
+    .notice-doc-heading,.section-title,.notice-chapter-title {font-family:'Noto Serif SC',serif;letter-spacing:.07em}
+    .section-title {font-size:32px}
+    .section-sub,.notice-doc-lead {font-size:15px;line-height:1.9}
+    .field-label {font-size:15px}
+    .input-control,.textarea-control,.select-control {border-radius:2px;background:#fff;font-size:16px;padding:14px 16px}
+    .primary-btn,.mini-btn,.action-btn,.page-nav-btn,.page-num-btn {border-radius:2px;font-size:14px}
+    .catalog-item,.level-group,.member-pair-card {border-radius:2px;background:#fff}
+    .catalog-name {font-size:27px}
+    .site-footer {border-top:1px solid #c6cfcc;margin-top:34px}
+    @media(max-width:900px) {
+      .container {padding-left:14px;padding-right:14px}
+      .hero-frame {margin:0 -14px;min-height:420px;padding:62px 24px}
+      .tabs-nav {margin:0 -14px 20px;align-items:flex-start;flex-direction:column;gap:10px}
+      .nav-links {justify-content:flex-start;width:100%}
+      .panel {padding:26px 20px}
+    }
+    @media(max-width:640px) {
+      .container {padding-left:10px;padding-right:10px}
+      .hero-frame {margin:0 -10px;min-height:390px;padding:42px 18px}
+      .hero-title {font-size:clamp(34px,10vw,52px);letter-spacing:.06em}
+      .hero-sub {font-size:14px}
+      .hero-desc {font-size:14px}
+      .hero-top-bar {font-size:10px;gap:8px}
+      .nav-brand b {font-size:11px}
+      .nav-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+      .tab-btn {width:100%;font-size:13px;padding:12px 7px;text-align:center}
+      .stats-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:1px}
+      .stat-card {padding:16px 5px}
+      .stat-value {font-size:27px}
+      .stat-label {font-size:10px}
+      .panel {padding:22px 14px}
+      .section-title {font-size:26px}
+      .catalog-name {font-size:23px}
+    }
+
   </style>
 </head>
 <body>
@@ -1473,14 +1583,17 @@
       </div>
     </div>
 
-    <nav class="tabs-nav" aria-label="Chức năng chính">
-      <button type="button" class="tab-btn active" data-tab="notice">Lưu ý sử dụng</button>
-      <button type="button" class="tab-btn" data-tab="search">Tra cứu danh tự</button>
-      <button type="button" class="tab-btn" data-tab="register">Đăng ký danh tự</button>
-      <button type="button" class="tab-btn" data-tab="catalog">Bách danh lục</button>
-      <button type="button" class="tab-btn" data-tab="history" id="memberHistoryTabBtn" style="display:none;">Lịch sử yêu cầu</button>
-      <button type="button" class="tab-btn" data-tab="notifications" id="memberNotificationsTabBtn" style="display:none;">Thông báo</button>
-      <button type="button" class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">Quản trị</button>
+    <nav class="tabs-nav" aria-label="Điều hướng Bách Danh Thanh Giám">
+      <div class="nav-brand"><span class="nav-brand-seal">百</span><span><b>BÁCH DANH THANH GIÁM</b><small>山河入卷 · 百名 lưu truyền</small></span></div>
+      <div class="nav-links">
+        <button type="button" class="tab-btn active" data-tab="notice">Trang chủ</button>
+        <button type="button" class="tab-btn" data-tab="search">Tra cứu</button>
+        <button type="button" class="tab-btn" data-tab="catalog">Bách danh lục</button>
+        <button type="button" class="tab-btn" data-tab="register">Đăng ký lưu danh</button>
+        <button type="button" class="tab-btn" data-tab="history" id="memberHistoryTabBtn" style="display:none;">Hồ sơ của ta</button>
+        <button type="button" class="tab-btn" data-tab="notifications" id="memberNotificationsTabBtn" style="display:none;">Thông tin mới</button>
+        <button type="button" class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">Quản trị</button>
+      </div>
     </nav>
 
     <section class="panel active" id="panel-notice">

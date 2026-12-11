@@ -1670,6 +1670,50 @@
       .site-footer {padding:28px 14px}
     }
 
+  
+    /* Hoàn thiện giao diện cổ phong — bản test */
+    body { font-size: 15px; }
+    .container { max-width: 1120px; padding-left: 20px; padding-right: 20px; }
+    .hero-frame { padding: 30px 28px 26px; border-width: 2px; box-shadow: 0 14px 34px rgba(56,30,16,.11); }
+    .hero-title { font-size: clamp(34px, 5.4vw, 48px); letter-spacing: .055em; }
+    .hero-hanzi { font-size: clamp(24px, 3.5vw, 30px); }
+    .hero-sub, .hero-desc { font-size: 15.5px; line-height: 1.75; }
+    .tabs-nav { gap: 9px; padding: 7px; border-radius: 14px; }
+    .tab-btn { font-size: 15px; padding: 12px 10px; letter-spacing: .01em; }
+    .panel { padding: 24px; border-radius: 16px; }
+    .section-title { font-size: 29px; }
+    .section-sub { font-size: 14.5px; line-height: 1.7; }
+    .field-label { font-size: 14.5px; }
+    .field-hint { font-size: 13px; line-height: 1.6; }
+    .input-control, .textarea-control, .select-control { font-size: 15.5px; padding: 12px 15px; }
+    .primary-btn { font-size: 15.5px; padding: 13px 18px; }
+    .mini-btn, .action-btn { font-size: 13px; padding: 7px 11px; }
+    .notice-doc { font-size: 15px; line-height: 1.8; }
+    .notice-list > li { margin-bottom: 10px; }
+    .catalog-item, .admin-request-card, .level-group { border-radius: 14px; }
+    .catalog-item { padding: 17px 18px; }
+    .catalog-name { font-size: 25px; }
+    .catalog-hanzi { font-size: 17px; }
+    .catalog-meta, .match-card { font-size: 14px; line-height: 1.75; }
+    .stat-value { font-size: 32px; }
+    .stat-label { font-size: 13.5px; }
+    .sync-bar { font-size: 13.5px; padding: 10px 15px; }
+    .notice-doc-banner, .notice-chapter, .notice-closing { border-radius: 14px; }
+    .notice-doc-heading { font-size: 27px; }
+    .notice-chapter-title { font-size: 22px; }
+    @media (max-width: 700px) {
+      .container { padding-left: 12px; padding-right: 12px; }
+      .hero-frame { padding: 22px 15px 19px; }
+      .tabs-nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .tab-btn { font-size: 14px; padding: 11px 7px; }
+      .panel { padding: 17px 14px; }
+      .section-title { font-size: 25px; }
+      .catalog-item { flex-direction: column; }
+      .catalog-side { width: 100%; align-items: flex-start; }
+      .item-actions { justify-content: flex-start; }
+      .filter-row { grid-template-columns: 1fr; }
+    }
+
   </style>
 </head>
 <body>
@@ -2000,7 +2044,7 @@
       <div class="section-head" id="catalogSectionHead">
         <span class="section-hanzi">名 籍 ·</span>
         <h2 class="section-title">Bách danh lục</h2>
-        <p class="section-sub">Danh sách danh tự đã ghi nhận — hiển thị 30 danh tự mỗi trang. Bấm <strong>✎ Yêu cầu sửa</strong> hoặc <strong>🗑 Yêu cầu xóa</strong> để gửi đề nghị tới đội ngũ quản trị. Chức năng này sẽ được chuyển sang Supabase ở giai đoạn tiếp theo.</p>
+        <p class="section-sub">Danh sách danh tự đã được công bố trên hệ thống. Thành viên có thể gửi yêu cầu chỉnh sửa hoặc xóa đối với danh tự do chính tài khoản của mình đăng ký.</p>
       </div>
 
       <div class="filter-row">

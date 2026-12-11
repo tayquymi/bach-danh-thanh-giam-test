@@ -1234,7 +1234,10 @@
           </select>
 
           <div class="proof-box" id="regProofBox" style="display: none;">
-            <label class="field-label" for="regProofLink" style="margin-bottom: 6px;">Link bằng chứng độc quyền <span class="req">*</span></label>
+            <label class="field-label" for="regExclusiveDate" style="margin-bottom: 6px;">Ngày độc quyền thực tế <span class="req">*</span></label>
+            <input type="date" id="regExclusiveDate" class="input-control" />
+            <div class="field-hint">Nhập ngày danh tự thực tế được xác lập độc quyền, không phải ngày gửi hồ sơ.</div>
+            <label class="field-label" for="regProofLink" style="margin: 12px 0 6px;">Link bằng chứng độc quyền <span class="req">*</span></label>
             <input type="url" id="regProofLink" class="input-control" placeholder="https://..." />
           </div>
         </div>
@@ -1735,6 +1738,7 @@
           '<div class="admin-detail-row"><span class="admin-detail-label">Facebook liên kết:</span> ' + (ownerUrl ? '<a href="' + ownerUrl + '" target="_blank" rel="noopener noreferrer">Mở trang Facebook</a>' : "Chưa cung cấp") + '</div>' +
           '<div class="admin-detail-row"><span class="admin-detail-label">Minh chứng khai lập:</span> ' + (usageUrl ? '<a href="' + usageUrl + '" target="_blank" rel="noopener noreferrer">Mở minh chứng</a>' : "Chưa cung cấp") + '</div>' +
           '<div class="admin-detail-row"><span class="admin-detail-label">Danh trạng khai báo:</span> ' + escapeAdminText(row.declared_exclusivity_status || "—") + '</div>' +
+          (row.declared_exclusivity_status === "Đã độc quyền" ? '<div class="admin-detail-row"><span class="admin-detail-label">Ngày độc quyền khai báo:</span> ' + escapeAdminText(row.declared_exclusivity_date || "Chưa cung cấp") + '</div>' : '') +
           '<div class="admin-detail-row"><span class="admin-detail-label">Minh chứng độc quyền:</span> ' + (exclusivityUrl ? '<a href="' + exclusivityUrl + '" target="_blank" rel="noopener noreferrer">Mở minh chứng</a>' : "Chưa cung cấp") + '</div>' +
           '<div class="admin-detail-row"><span class="admin-detail-label">Lưu ký:</span> ' + escapeAdminText(row.origin_notes || "Không có") + '</div>' +
           '<div class="admin-detail-row"><span class="admin-detail-label">Mã hồ sơ:</span> ' + escapeAdminText(row.id) + '</div>' +
@@ -1780,7 +1784,7 @@
       list.innerHTML = "";
       const { data, error } = await supabaseClient
         .from("registration_requests")
-        .select("id, category, owner_name, owner_facebook_url, established_at, usage_evidence_url, declared_exclusivity_status, exclusivity_evidence_url, origin_notes, review_status, submitted_at, request_items(han_viet, hanzi, sort_order)")
+        .select("id, category, owner_name, owner_facebook_url, established_at, usage_evidence_url, declared_exclusivity_status, declared_exclusivity_date, exclusivity_evidence_url, origin_notes, review_status, submitted_at, request_items(han_viet, hanzi, sort_order)")
         .order("submitted_at", { ascending: true });
       if (error) {
         feedback.textContent = "Chưa tải được danh sách hồ sơ. Supabase trả về: " + error.message;
@@ -2107,6 +2111,7 @@
         usage_evidence_url: payload.usageProofVal || null,
         declared_exclusivity_status: payload.exclusiveStatus,
         exclusivity_evidence_url: payload.isExclusive ? (payload.proofVal || null) : null,
+        declared_exclusivity_date: payload.isExclusive ? (payload.exclusiveDate || null) : null,
         origin_notes: payload.note || null,
         review_status: "pending",
         submitted_at: new Date().toISOString()
@@ -3102,9 +3107,17 @@
       const proofVal = isExclusive
         ? (document.getElementById("regProofLink").value || "").trim()
         : "";
+      const exclusiveDate = isExclusive
+        ? document.getElementById("regExclusiveDate").value
+        : "";
       const note = document.getElementById("regNote").value.trim();
 
       if (!owner || !fbLink) return;
+      if (isExclusive && !exclusiveDate) {
+        alert("Vui lòng nhập ngày độc quyền thực tế.");
+        document.getElementById("regExclusiveDate").focus();
+        return;
+      }
       if (isExclusive && !proofVal) {
         alert("Vui lòng nhập link bằng chứng độc quyền khi chọn trạng thái Đã độc quyền.");
         document.getElementById("regProofLink").focus();
@@ -3137,6 +3150,7 @@
         usageProofVal,
         exclusiveStatus,
         isExclusive,
+        exclusiveDate,
         proofVal,
         note
       });
@@ -3600,8 +3614,11 @@
       const regExclusiveSel = document.getElementById("regExclusive");
       const regProofBox = document.getElementById("regProofBox");
       const regProofLink = document.getElementById("regProofLink");
+      const regExclusiveDate = document.getElementById("regExclusiveDate");
       regExclusiveSel.addEventListener("change", () => {
         syncExclusiveProofUI(regExclusiveSel, regProofBox, regProofLink);
+        regExclusiveDate.required = regExclusiveSel.value === "Đã độc quyền";
+        if (regExclusiveSel.value !== "Đã độc quyền") regExclusiveDate.value = "";
       });
 
       const reqEditExclusiveSel = document.getElementById("reqEditExclusive");

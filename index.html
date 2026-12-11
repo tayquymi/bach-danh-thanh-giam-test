@@ -1766,7 +1766,7 @@
           '</div>';
         const statusLabels = { pending: "Chờ duyệt", approved: "Đã duyệt", needs_revision: "Cần bổ sung", rejected: "Đã từ chối" };
         const statusLabel = statusLabels[row.review_status] || row.review_status || "Chưa rõ";
-        const approveAction = row.review_status === "pending" ? '<button type="button" class="mini-btn" data-admin-approve style="margin-top:12px;">✓ Duyệt hồ sơ</button>' : "";
+        const approveAction = row.review_status === "pending" ? '<button type="button" class="mini-btn" data-admin-approve style="margin-top:12px;">✓ Duyệt hồ sơ</button><button type="button" class="mini-btn" data-admin-reject style="margin-top:12px;">✕ Từ chối hồ sơ</button>' : "";
         return '<article class="admin-request-card" data-request-id="' + escapeAdminText(row.id) + '"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><div class="admin-request-title">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">' + escapeAdminText(statusLabel) + '</span></div><div class="admin-request-meta">Mã hồ sơ: ' + escapeAdminText(row.id) + '<br>Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(date) + '<br>Danh trạng khai báo: ' + escapeAdminText(row.declared_exclusivity_status || "—") + (links ? '<br>' + links : "") + '</div><ol class="admin-request-items">' + names + '</ol><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="admin-detail-btn" data-admin-detail-toggle>＋ Xem chi tiết hồ sơ</button>' + approveAction + '</div>' + details + '</article>';
       }).join("");
     }
@@ -1791,6 +1791,46 @@
         await loadNameExclusivityReviews();
       } catch (error) {
         feedback.textContent = "Chưa duyệt được hồ sơ: " + (error.message || "Lỗi không xác định.");
+        feedback.style.color = "var(--crimson)";
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    }
+
+    async function rejectAdminRequest(requestId, button) {
+      if (!requestId || !button || !currentAuthUser) return;
+      const reason = window.prompt("Nhập lý do từ chối hồ sơ (thành viên sẽ nhìn thấy nội dung này):");
+      if (reason === null) return;
+      if (!reason.trim()) {
+        window.alert("Bạn cần nhập lý do từ chối.");
+        return;
+      }
+      const confirmed = window.confirm("Xác nhận từ chối hồ sơ này và gửi lý do cho thành viên?");
+      if (!confirmed) return;
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Đang xử lý…";
+      const feedback = document.getElementById("adminFeedback");
+      try {
+        const { data, error } = await supabaseClient
+          .from("registration_requests")
+          .update({
+            review_status: "rejected",
+            review_note: reason.trim(),
+            reviewer_id: currentAuthUser.id,
+            reviewed_at: new Date().toISOString()
+          })
+          .eq("id", requestId)
+          .eq("review_status", "pending")
+          .select("id")
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("Hồ sơ không còn ở trạng thái Chờ duyệt. Hãy tải lại danh sách.");
+        feedback.textContent = "Đã từ chối hồ sơ và lưu lý do. Thông báo đã được gửi vào tài khoản thành viên.";
+        feedback.style.color = "var(--jade)";
+        await loadPendingAdminRequests();
+      } catch (error) {
+        feedback.textContent = "Chưa từ chối được hồ sơ: " + (error.message || "Lỗi không xác định.");
         feedback.style.color = "var(--crimson)";
         button.disabled = false;
         button.textContent = originalText;
@@ -2006,7 +2046,7 @@
       feedback.textContent = "Đang tải thông báo…";
       const { data, error } = await supabaseClient
         .from("member_notifications")
-        .select("id,title,message,is_read,created_at,name_record_id,request_id")
+        .select("id,title,message,is_read,created_at,name_record_id,request_id,registration_request_id")
         .eq("user_id", currentAuthUser.id)
         .order("created_at", { ascending: false });
       if (error) {
@@ -2022,7 +2062,7 @@
       list.innerHTML = rows.map(row => {
         const created = row.created_at ? new Date(row.created_at).toLocaleString("vi-VN") : "Không rõ";
         return '<article style="margin:10px 0;padding:14px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;' + (row.is_read ? '' : 'border-left:4px solid var(--gold);') + '">' +
-          '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><div><span class="pill ' + (row.name_record_id ? 'pill-ok' : 'pill-group') + '" style="margin-right:6px;">' + (row.name_record_id ? 'Xác minh độc quyền' : 'Yêu cầu sửa / xóa') + '</span><strong>' + escapeAdminText(row.title) + '</strong></div><span style="font-size:12px;color:var(--ink-muted);">' + (row.is_read ? 'Đã đọc' : 'Chưa đọc') + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><div><span class="pill ' + (row.name_record_id ? 'pill-ok' : 'pill-group') + '" style="margin-right:6px;">' + (row.name_record_id ? 'Xác minh độc quyền' : (row.registration_request_id ? 'Hồ sơ đăng ký' : 'Yêu cầu sửa / xóa')) + '</span><strong>' + escapeAdminText(row.title) + '</strong></div><span style="font-size:12px;color:var(--ink-muted);">' + (row.is_read ? 'Đã đọc' : 'Chưa đọc') + '</span></div>' +
           '<p style="font-size:13px;line-height:1.6;margin:8px 0;">' + escapeAdminText(row.message) + '</p>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:var(--ink-muted);">' + escapeAdminText(created) + '</span>' +
           (!row.is_read ? '<button type="button" class="mini-btn" data-notification-read="' + escapeAdminText(row.id) + '">Đánh dấu đã đọc</button>' : '') +
@@ -3727,6 +3767,12 @@
         if (approveButton) {
           const card = approveButton.closest("[data-request-id]");
           if (card) approveAdminRequest(card.dataset.requestId, approveButton);
+          return;
+        }
+        const rejectButton = event.target.closest("[data-admin-reject]");
+        if (rejectButton) {
+          const card = rejectButton.closest("[data-request-id]");
+          if (card) rejectAdminRequest(card.dataset.requestId, rejectButton);
           return;
         }
         const button = event.target.closest("[data-admin-detail-toggle]");

@@ -1735,7 +1735,7 @@
         <button type="button" class="tab-btn active" data-tab="notice">Trang chủ</button>
         <button type="button" class="tab-btn" data-tab="search">Tra cứu</button>
                 <button type="button" class="tab-btn" data-tab="register">Đăng ký lưu danh</button>
-        <button type="button" class="tab-btn" data-tab="history" id="memberHistoryTabBtn" style="display:none;">Hồ sơ của ta</button>
+        <button type="button" class="tab-btn" data-tab="history" id="memberHistoryTabBtn" style="display:none;">Danh tự của tôi</button>
         <button type="button" class="tab-btn" data-tab="notifications" id="memberNotificationsTabBtn" style="display:none;">Thông tin mới</button>
         <button type="button" class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">Quản trị</button>
       </div>
@@ -2039,8 +2039,16 @@
     <section class="panel" id="panel-history">
       <div class="section-head">
         <span class="section-hanzi">記錄 ·</span>
-        <h2 class="section-title">Lịch sử yêu cầu của tôi</h2>
-        <p class="section-sub">Theo dõi yêu cầu chỉnh sửa, xóa và kết quả xác minh độc quyền danh tự.</p>
+        <h2 class="section-title">Danh tự của tôi</h2>
+        <p class="section-sub">Theo dõi danh tự đã công bố, hồ sơ đăng ký và các yêu cầu xử lý thuộc tài khoản của bạn.</p>
+      </div>
+      <div style="margin:10px 0 24px;padding-bottom:18px;border-bottom:1px solid var(--paper-border);">
+        <h3 style="font-family:var(--font-display);font-size:21px;margin:0 0 8px;">Danh tự đã được công bố</h3>
+        <p style="font-size:13px;color:var(--ink-muted);line-height:1.6;">Những danh tự đã được Admin duyệt và ghi nhận dưới tài khoản của bạn.</p>
+        <div id="memberOwnedRecordsCount" style="font-size:13px;color:var(--ink-muted);margin:8px 0;"></div>
+        <div id="memberOwnedRecordsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:10px;"></div>
+        <div id="memberOwnedRecordsList"></div>
+      </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
         <button type="button" class="mini-btn" id="refreshMemberHistoryBtn">↻ Tải lịch sử</button>
@@ -2954,6 +2962,9 @@
       const exclusivityList = document.getElementById("memberExclusivityHistoryList");
       const exclusivityFeedback = document.getElementById("memberExclusivityHistoryFeedback");
       const exclusivityCount = document.getElementById("memberExclusivityHistoryCount");
+      const ownedRecordsList = document.getElementById("memberOwnedRecordsList");
+      const ownedRecordsFeedback = document.getElementById("memberOwnedRecordsFeedback");
+      const ownedRecordsCount = document.getElementById("memberOwnedRecordsCount");
       if (!list || !feedback || !count) return;
       if (!currentAuthUser) {
         feedback.textContent = "Vui lòng đăng nhập để xem lịch sử yêu cầu.";
@@ -2965,8 +2976,44 @@
         if (exclusivityFeedback) exclusivityFeedback.textContent = "Vui lòng đăng nhập để xem lịch sử xác minh độc quyền.";
         if (exclusivityList) exclusivityList.innerHTML = "";
         if (exclusivityCount) exclusivityCount.textContent = "";
+        if (ownedRecordsFeedback) ownedRecordsFeedback.textContent = "Vui lòng đăng nhập để xem danh tự của bạn.";
+        if (ownedRecordsList) ownedRecordsList.innerHTML = "";
+        if (ownedRecordsCount) ownedRecordsCount.textContent = "";
         return;
       }
+      if (ownedRecordsList && ownedRecordsFeedback && ownedRecordsCount) {
+        ownedRecordsFeedback.textContent = "Đang tải danh tự đã công bố…";
+        const { data: ownedRows, error: ownedError } = await supabaseClient.rpc("get_my_catalog_records");
+        if (ownedError) {
+          ownedRecordsFeedback.textContent = "Chưa tải được danh tự của bạn: " + ownedError.message;
+          ownedRecordsList.innerHTML = "";
+          ownedRecordsCount.textContent = "";
+        } else {
+          const ownedRecords = (ownedRows || []).map(row => typeof row === "string" ? JSON.parse(row) : row);
+          ownedRecordsCount.textContent = "Tổng số danh tự đã công bố: " + ownedRecords.length;
+          ownedRecordsFeedback.textContent = ownedRecords.length
+            ? "Các danh tự đã được duyệt và gắn với tài khoản đang đăng nhập."
+            : "Chưa có danh tự nào được công bố dưới tài khoản này. Hồ sơ đang chờ duyệt vẫn được theo dõi ở phần lịch sử đăng ký bên dưới.";
+          ownedRecordsList.innerHTML = ownedRecords.map(row => {
+            const items = Array.isArray(row.name_items) ? row.name_items : [];
+            const names = items.map(item =>
+              '<div style="margin-top:7px;"><strong style="font-family:var(--font-display);font-size:19px;">' + escapeAdminText(item.han_viet || "Chưa có danh tự") + '</strong>' +
+              (item.hanzi ? ' <span style="font-family:var(--font-chinese);font-size:16px;color:var(--crimson);">' + escapeAdminText(item.hanzi) + '</span>' : '') +
+              '</div>'
+            ).join("");
+            const established = row.established_at ? new Date(row.established_at + "T00:00:00").toLocaleDateString("vi-VN") : "—";
+            return '<article class="admin-request-card" style="margin:10px 0;padding:15px;border:1px solid var(--paper-border);border-left:3px solid var(--gold);border-radius:10px;background:#fffdf9;">' +
+              '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><strong style="color:var(--crimson-dark);">Mã danh lục: ' + escapeAdminText(row.catalog_code || "—") + '</strong><span class="pill pill-ok">Đã công bố</span></div>' +
+              names +
+              '<div style="font-size:13px;color:var(--ink-muted);line-height:1.7;margin-top:9px;">Danh loại: ' + escapeAdminText(row.category || "—") +
+              ' · Chủ danh: ' + escapeAdminText(row.owner_name || "—") +
+              ' · Trạng thái: ' + escapeAdminText(row.official_exclusivity_status || "Chưa độc quyền") +
+              ' · Ngày khai lập: ' + escapeAdminText(established) + '</div>' +
+              '</article>';
+          }).join("");
+        }
+      }
+
       feedback.textContent = "Đang tải lịch sử yêu cầu…";
       const { data, error } = await supabaseClient
         .from("catalog_change_requests")

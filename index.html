@@ -2811,7 +2811,61 @@
         .filter((item) => item.name || item.hanzi);
     }
 
-    function checkLiveConflict() {
+    let conflictCatalogCache = null;
+    let conflictCatalogPromise = null;
+
+    async function loadFullCatalogForConflictCheck() {
+      if (conflictCatalogCache) return conflictCatalogCache;
+      if (conflictCatalogPromise) return conflictCatalogPromise;
+
+      conflictCatalogPromise = (async () => {
+        const pageSize = 500;
+        const allRows = [];
+        for (let from = 0; ; from += pageSize) {
+          const { data, error } = await supabaseClient
+            .from("name_records")
+            .select("id,catalog_code,category,owner_name,owner_facebook_url,established_at,usage_evidence_url,official_exclusivity_status,exclusivity_evidence_url,origin_notes,created_at")
+            .eq("publication_status", "published")
+            .order("catalog_code", { ascending: true })
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+          const batch = data || [];
+          allRows.push(...batch);
+          if (batch.length < pageSize) break;
+        }
+
+        const allItems = [];
+        for (let from = 0; from < allRows.length; from += pageSize) {
+          const ids = allRows.slice(from, from + pageSize).map(row => row.id).filter(Boolean);
+          if (!ids.length) continue;
+          const { data, error } = await supabaseClient
+            .from("name_items")
+            .select("record_id,han_viet,hanzi,sort_order")
+            .in("record_id", ids)
+            .order("sort_order", { ascending: true });
+          if (error) throw error;
+          allItems.push(...(data || []));
+        }
+
+        const itemsByRecord = {};
+        allItems.forEach(item => {
+          if (!itemsByRecord[item.record_id]) itemsByRecord[item.record_id] = [];
+          itemsByRecord[item.record_id].push(item);
+        });
+        conflictCatalogCache = allRows.map(row =>
+          mapSupabaseNameRecord({ ...row, name_items: itemsByRecord[row.id] || [] })
+        );
+        return conflictCatalogCache;
+      })();
+
+      try {
+        return await conflictCatalogPromise;
+      } finally {
+        conflictCatalogPromise = null;
+      }
+    }
+
+    async function checkLiveConflict() {
       const cat = document.getElementById("regCategory").value;
       const box = document.getElementById(cat === "Cá nhân" ? "liveConflictBoxSingle" : "liveConflictBox");
       const otherBox = document.getElementById(cat === "Cá nhân" ? "liveConflictBox" : "liveConflictBoxSingle");
@@ -2824,29 +2878,34 @@
         return;
       }
 
-      const hits = [];
-      entries.forEach((ent) => {
-        if (!ent.name && !ent.hanzi) return;
-        records.forEach((rec) => {
-          const res = evaluateMatch(ent.name || ent.hanzi, ent.hanzi, rec);
-          if (res && res.level <= 4) {
-            hits.push({ draftName: ent.name || ent.hanzi, rec, res });
-          }
+      box.innerHTML = '<div style="font-size:12.5px;color:var(--ink-muted);">Đang đối chiếu với toàn bộ Bách danh lục đã công bố…</div>';
+      try {
+        const catalog = await loadFullCatalogForConflictCheck();
+        const hits = [];
+        entries.forEach((ent) => {
+          if (!ent.name && !ent.hanzi) return;
+          catalog.forEach((rec) => {
+            const res = evaluateMatch(ent.name || ent.hanzi, ent.hanzi, rec);
+            if (res && res.level <= 4) hits.push({ draftName: ent.name || ent.hanzi, rec, res });
+          });
         });
-      });
 
-      if (hits.length === 0) {
-        box.innerHTML = `<div style="font-size: 12.5px; color: var(--jade); font-weight: 600;">✓ Chưa thấy trùng lặp Mức 1–4 trong kho.</div>`;
-        return;
+        if (hits.length === 0) {
+          box.innerHTML = `<div style="font-size:12.5px;color:var(--jade);font-weight:600;">✓ Chưa thấy trùng lặp Mức 1–4 trong toàn bộ ${catalog.length.toLocaleString("vi-VN")} danh tự đã công bố.</div>`;
+          return;
+        }
+
+        const top = hits.slice(0, 4).map(
+          (h) => `<li><strong>${escapeHtml(h.draftName)}</strong> → khớp <strong>${escapeHtml(h.rec.name)}</strong> (${escapeHtml(h.res.label)}) — Chủ danh: ${escapeHtml(h.rec.owner)}</li>`
+        ).join("");
+        box.innerHTML = `<div style="background:var(--amber-bg);border:1px solid #e3b26b;border-radius:9px;padding:8px 12px;font-size:12.5px;color:var(--amber);">
+          <strong>⚠ Cảnh báo tương đồng / trùng lặp (${hits.length}):</strong>
+          <ul style="margin:4px 0 0 16px;padding:0;">${top}</ul>
+        </div>`;
+      } catch (error) {
+        box.innerHTML = '<div style="font-size:12.5px;color:var(--crimson);">Chưa kiểm tra được toàn bộ danh lục từ máy chủ. Vui lòng thử lại sau; không nên coi đây là kết quả xác nhận không trùng.</div>';
+        console.error("Conflict check failed:", error);
       }
-
-      const top = hits.slice(0, 4).map(
-        (h) => `<li><strong>${escapeHtml(h.draftName)}</strong> → khớp <strong>${escapeHtml(h.rec.name)}</strong> (${escapeHtml(h.res.label)}) — Chủ danh: ${escapeHtml(h.rec.owner)}</li>`
-      ).join("");
-      box.innerHTML = `<div style="background: var(--amber-bg); border: 1px solid #e3b26b; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; color: var(--amber);">
-        <strong>⚠ Cảnh báo tương đồng / trùng lặp (${hits.length}):</strong>
-        <ul style="margin: 4px 0 0 16px; padding: 0;">${top}</ul>
-      </div>`;
     }
 
     function createPairCardElement(index, allowRemove) {

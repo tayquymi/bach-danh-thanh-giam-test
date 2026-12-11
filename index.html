@@ -1310,6 +1310,13 @@
       <div id="memberHistoryFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
       <div id="memberHistoryList"></div>
       <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--paper-border);">
+        <h3 style="font-family:var(--font-display);font-size:20px;margin:0 0 8px;">Lịch sử hồ sơ đăng ký</h3>
+        <p style="font-size:13px;color:var(--ink-muted);line-height:1.6;">Theo dõi hồ sơ lưu danh đã gửi, trạng thái xét duyệt và lý do Admin phản hồi.</p>
+        <div id="memberRegistrationHistoryCount" style="font-size:13px;color:var(--ink-muted);margin:8px 0;"></div>
+        <div id="memberRegistrationHistoryFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:10px;"></div>
+        <div id="memberRegistrationHistoryList"></div>
+      </div>
+      <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--paper-border);">
         <h3 style="font-family:var(--font-display);font-size:20px;margin:0 0 8px;">Lịch sử xác minh độc quyền</h3>
         <p style="font-size:13px;color:var(--ink-muted);line-height:1.6;">Kết quả xác minh, thời điểm Admin xử lý và ghi chú phản hồi (nếu có).</p>
         <div id="memberExclusivityHistoryCount" style="font-size:13px;color:var(--ink-muted);margin:8px 0;"></div>
@@ -2074,6 +2081,9 @@
       const list = document.getElementById("memberHistoryList");
       const feedback = document.getElementById("memberHistoryFeedback");
       const count = document.getElementById("memberHistoryCount");
+      const registrationList = document.getElementById("memberRegistrationHistoryList");
+      const registrationFeedback = document.getElementById("memberRegistrationHistoryFeedback");
+      const registrationCount = document.getElementById("memberRegistrationHistoryCount");
       const exclusivityList = document.getElementById("memberExclusivityHistoryList");
       const exclusivityFeedback = document.getElementById("memberExclusivityHistoryFeedback");
       const exclusivityCount = document.getElementById("memberExclusivityHistoryCount");
@@ -2082,6 +2092,9 @@
         feedback.textContent = "Vui lòng đăng nhập để xem lịch sử yêu cầu.";
         list.innerHTML = "";
         count.textContent = "";
+        if (registrationFeedback) registrationFeedback.textContent = "Vui lòng đăng nhập để xem lịch sử hồ sơ đăng ký.";
+        if (registrationList) registrationList.innerHTML = "";
+        if (registrationCount) registrationCount.textContent = "";
         if (exclusivityFeedback) exclusivityFeedback.textContent = "Vui lòng đăng nhập để xem lịch sử xác minh độc quyền.";
         if (exclusivityList) exclusivityList.innerHTML = "";
         if (exclusivityCount) exclusivityCount.textContent = "";
@@ -2115,6 +2128,43 @@
           (row.review_note ? '<div style="font-size:13px;margin-top:7px;">Phản hồi Admin: ' + escapeAdminText(row.review_note) + '</div>' : '') +
           '</article>';
       }).join("");
+
+      if (registrationList && registrationFeedback && registrationCount) {
+        registrationFeedback.textContent = "Đang tải lịch sử hồ sơ đăng ký…";
+        const { data: registrationRows, error: registrationError } = await supabaseClient
+          .from("registration_requests")
+          .select("id, application_code, category, owner_name, review_status, review_note, submitted_at, reviewed_at")
+          .eq("applicant_id", currentAuthUser.id)
+          .order("submitted_at", { ascending: false });
+        if (registrationError) {
+          registrationFeedback.textContent = "Chưa tải được lịch sử hồ sơ đăng ký: " + registrationError.message;
+          registrationList.innerHTML = "";
+          registrationCount.textContent = "";
+        } else {
+          const registrations = registrationRows || [];
+          const registrationStatuses = {
+            pending: "Chờ duyệt",
+            approved: "Đã duyệt",
+            needs_revision: "Cần bổ sung",
+            rejected: "Đã từ chối"
+          };
+          registrationCount.textContent = "Tổng số hồ sơ: " + registrations.length;
+          registrationFeedback.textContent = registrations.length
+            ? "Các hồ sơ lưu danh bạn đã gửi trên website."
+            : "Bạn chưa gửi hồ sơ đăng ký danh tự nào.";
+          registrationList.innerHTML = registrations.map(row => {
+            const submitted = row.submitted_at ? new Date(row.submitted_at).toLocaleString("vi-VN") : "Không rõ";
+            const reviewed = row.reviewed_at ? new Date(row.reviewed_at).toLocaleString("vi-VN") : "";
+            const status = registrationStatuses[row.review_status] || row.review_status || "Chưa rõ";
+            const color = row.review_status === "approved" ? "var(--jade)" : row.review_status === "rejected" ? "var(--crimson)" : "var(--gold-dark)";
+            return '<article class="admin-request-card" style="margin:10px 0;padding:14px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">' +
+              '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong>' + escapeAdminText(row.application_code ? "Hồ sơ " + row.application_code : "Hồ sơ đăng ký") + ' · ' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</strong><strong style="color:' + color + ';">' + escapeAdminText(status) + '</strong></div>' +
+              '<div style="font-size:13px;color:var(--ink-muted);margin-top:7px;">Danh loại: ' + escapeAdminText(row.category || "—") + ' · Gửi lúc: ' + escapeAdminText(submitted) + (reviewed ? ' · Admin xử lý: ' + escapeAdminText(reviewed) : '') + '</div>' +
+              (row.review_note ? '<div style="font-size:13px;margin-top:7px;">Phản hồi Admin: ' + escapeAdminText(row.review_note) + '</div>' : '') +
+              '</article>';
+          }).join("");
+        }
+      }
 
       if (exclusivityList && exclusivityFeedback && exclusivityCount) {
         exclusivityFeedback.textContent = "Đang tải lịch sử xác minh độc quyền…";

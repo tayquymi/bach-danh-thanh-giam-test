@@ -2695,20 +2695,11 @@
       button.textContent = "Đang xử lý…";
       const feedback = document.getElementById("adminFeedback");
       try {
-        const { data, error } = await supabaseClient
-          .from("registration_requests")
-          .update({
-            review_status: "rejected",
-            review_note: reason.trim(),
-            reviewer_id: currentAuthUser.id,
-            reviewed_at: new Date().toISOString()
-          })
-          .eq("id", requestId)
-          .eq("review_status", "pending")
-          .select("id")
-          .maybeSingle();
+        const { error } = await supabaseClient.rpc("reject_registration_request", {
+          p_request_id: requestId,
+          p_review_note: reason.trim()
+        });
         if (error) throw error;
-        if (!data) throw new Error("Hồ sơ không còn ở trạng thái Chờ duyệt. Hãy tải lại danh sách.");
         feedback.textContent = "Đã từ chối hồ sơ và lưu lý do. Thông báo đã được gửi vào tài khoản thành viên.";
         feedback.style.color = "var(--jade)";
         await loadPendingAdminRequests();

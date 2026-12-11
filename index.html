@@ -1734,8 +1734,7 @@
       <div class="nav-links">
         <button type="button" class="tab-btn active" data-tab="notice">Trang chủ</button>
         <button type="button" class="tab-btn" data-tab="search">Tra cứu</button>
-        <button type="button" class="tab-btn" data-tab="catalog">Bách danh lục</button>
-        <button type="button" class="tab-btn" data-tab="register">Đăng ký lưu danh</button>
+                <button type="button" class="tab-btn" data-tab="register">Đăng ký lưu danh</button>
         <button type="button" class="tab-btn" data-tab="history" id="memberHistoryTabBtn" style="display:none;">Hồ sơ của ta</button>
         <button type="button" class="tab-btn" data-tab="notifications" id="memberNotificationsTabBtn" style="display:none;">Thông tin mới</button>
         <button type="button" class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">Quản trị</button>
@@ -1782,7 +1781,6 @@
           <div class="intro-heading"><span>一卷山河</span><h3>Danh tự có nơi lưu dấu</h3><p>Tra cứu minh bạch · Lưu danh trực tuyến · Đối chiếu thuận tiện</p></div>
           <div class="intro-columns">
             <article><span class="intro-number">01</span><div class="intro-icon">⌕</div><h4>Tra cứu danh tự</h4><p>Đối chiếu danh tự đã được ghi nhận, kiểm tra mức độ trùng lặp trước khi đăng ký.</p><button type="button" data-tab="search">Mở thư mục tra cứu　→</button></article>
-            <article><span class="intro-number">02</span><div class="intro-icon">冊</div><h4>Bách danh lục</h4><p>Khám phá danh sách danh tự đã công bố cùng thông tin chủ danh và tình trạng lưu danh.</p><button type="button" data-tab="catalog">Khám phá danh lục　→</button></article>
             <article><span class="intro-number">03</span><div class="intro-icon">印</div><h4>Đăng ký lưu danh</h4><p>Gửi hồ sơ trực tuyến, bổ sung minh chứng và theo dõi quá trình xét duyệt trong tài khoản.</p><button type="button" data-tab="register">Lập hồ sơ đăng ký　→</button></article>
           </div>
         </div>
@@ -1998,7 +1996,7 @@
       <div id="registerFeedback" style="margin-top: 12px;"></div>
     </section>
 
-    <section class="panel" id="panel-catalog">
+    <section class="panel" id="panel-catalog" hidden>
       <div class="section-head" id="catalogSectionHead">
         <span class="section-hanzi">名 籍 ·</span>
         <h2 class="section-title">Bách danh lục</h2>
@@ -3629,18 +3627,22 @@
     function evaluateMatch(queryName, queryHanzi, record) {
       const qTokens = tokenizeSyllables(queryName);
       const rTokens = tokenizeSyllables(record.name);
-      if (qTokens.length === 0 || rTokens.length === 0) return null;
-
-      const qNorm = qTokens.map((t) => stripDiacritics(t));
-      const rNorm = rTokens.map((t) => stripDiacritics(t));
-      const qJoined = qNorm.join(" ");
-      const rJoined = rNorm.join(" ");
-
       const hasHanziMatch =
         queryHanzi &&
         record.hanzi &&
         queryHanzi.trim() !== "" &&
         record.hanzi.trim() === queryHanzi.trim();
+      if (rTokens.length === 0) return null;
+      if (qTokens.length === 0) {
+        return hasHanziMatch
+          ? { level: 1, label: "Mức 1 · Trùng hoàn toàn", detail: `Trùng chữ Hán "${record.hanzi.trim()}".` }
+          : null;
+      }
+
+      const qNorm = qTokens.map((t) => stripDiacritics(t));
+      const rNorm = rTokens.map((t) => stripDiacritics(t));
+      const qJoined = qNorm.join(" ");
+      const rJoined = rNorm.join(" ");
 
       if (qJoined === rJoined || hasHanziMatch) {
         return {
@@ -3728,7 +3730,7 @@
       });
     }
 
-    function runFullSearch(rawQuery) {
+    async function runFullSearch(rawQuery) {
       const q = (rawQuery || "").trim();
       const resultContainer = document.getElementById("searchResults");
       if (!q) {
@@ -3736,11 +3738,34 @@
         return;
       }
 
-      const matches = [];
-      records.forEach((record) => {
-        const info = evaluateMatch(q, q, record);
-        if (info) matches.push({ record, info });
-      });
+      resultContainer.innerHTML = '<div class="level-group"><p style="margin:0;color:var(--ink-muted);">Đang tra cứu trên Bách danh Thanh Giám…</p></div>';
+      try {
+        const { data, error } = await supabaseClient.rpc("search_public_catalog", { p_query: q });
+        if (error) throw error;
+
+        const matches = [];
+        (data || []).forEach((row) => {
+          const items = Array.isArray(row.name_items) ? row.name_items : [];
+          items.forEach((item) => {
+            const record = hydrateRecord({
+              id: row.id,
+              code: row.catalog_code || "",
+              name: item.han_viet || "",
+              hanzi: item.hanzi || "",
+              owner: row.owner_name || "",
+              fbLink: row.owner_facebook_url || "",
+              createdDate: row.established_at || row.created_at || "",
+              usageProof: row.usage_evidence_url || "",
+              exclusiveStatus: row.official_exclusivity_status || "Chưa độc quyền",
+              proof: row.exclusivity_evidence_url || "",
+              exclusiveDate: row.exclusivity_confirmed_at || "",
+              note: row.origin_notes || "",
+              categoryType: row.category || "Cá nhân"
+            });
+            const info = evaluateMatch(q, q, record);
+            if (info) matches.push({ record, info });
+          });
+        });
 
       matches.sort((a, b) => a.info.level - b.info.level || String(a.record.code || "").localeCompare(String(b.record.code || ""), "vi"));
 
@@ -4581,18 +4606,10 @@
       setDefaultCreatedDateInput();
       setupCategoryFormMode();
 
-      const cached = loadFromCache();
-      if (cached) {
-        records = cached.list;
-        updateSyncBar(`Đã nạp ${records.length.toLocaleString("vi-VN")} danh tự từ Cache (${cached.timeLabel}).`);
-      } else {
-        records = [...INITIAL_SEED_DATA];
-        saveToCache(records);
-      }
-
-      catalogDataSource = "supabase";
+      // Không tải toàn bộ danh lục về trình duyệt; dữ liệu chỉ được lấy qua RPC khi người dùng tìm kiếm.
+      records = [];
       refreshStats();
-      renderCatalog();
+      updateSyncBar("Tra cứu danh tự trực tiếp trên máy chủ khi có từ khóa.");
 
       const regCategorySelect = document.getElementById("regCategory");
       regCategorySelect.addEventListener("change", setupCategoryFormMode);
@@ -4650,33 +4667,15 @@
         await commitConfirmedRegistration(payload);
       });
 
-      const filterInput = document.getElementById("catalogFilterInput");
-      const catFilterSelect = document.getElementById("catalogCategoryFilter");
-      const statusFilter = document.getElementById("catalogStatusFilter");
-      const debouncedFilter = debounce(() => {
-        currentPage = 1;
-        renderCatalog();
-      }, DEBOUNCE_MS);
-      filterInput.addEventListener("input", debouncedFilter);
-      catFilterSelect.addEventListener("change", () => {
-        currentPage = 1;
-        renderCatalog();
-      });
-      statusFilter.addEventListener("change", () => {
-        currentPage = 1;
-        renderCatalog();
-      });
+      // Các bộ lọc Bách danh lục đã ngừng hoạt động vì danh lục không còn là một tab công khai.
 
       document.getElementById("refreshSheetsBtn").addEventListener("click", () => syncFromGoogleSheets(true));
-      document.getElementById("clearCacheBtn").addEventListener("click", () => {
+      document.getElementById("clearCacheBtn")?.addEventListener("click", () => {
         safeStorageRemove(STORAGE_KEY_RECORDS);
         safeStorageRemove(STORAGE_KEY_META);
-        records = [...INITIAL_SEED_DATA];
-        catalogDataSource = "supabase";
-        currentPage = 1;
+        records = [];
         refreshStats();
-        renderCatalog();
-        updateSyncBar("Đã xóa Cache cục bộ — đang tải danh lục từ Supabase.");
+        updateSyncBar("Đã xóa dữ liệu danh lục lưu cục bộ."); 
       });
 
       const modal = document.getElementById("configModal");

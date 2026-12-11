@@ -1428,7 +1428,7 @@
       <h3 id="authModalTitle" style="margin:0 0 8px;font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--crimson-dark);">Tài khoản thành viên</h3>
       <p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);line-height:1.6;">Đăng nhập hoặc tạo tài khoản để gửi hồ sơ lưu danh và theo dõi quá trình xét duyệt.</p>
       <form id="authForm">
-        <div class="field-group" id="authDisplayNameGroup" style="display:none;"><label class="field-label" for="authDisplayName">Tên tài khoản hiển thị</label><input id="authDisplayName" class="input-control" type="text" maxlength="80" autocomplete="nickname" placeholder="Tên bạn muốn mọi người nhìn thấy"></div>
+        <div class="field-group" id="authDisplayNameGroup"><label class="field-label" for="authDisplayName">Tên tài khoản (chỉ cần khi tạo tài khoản)</label><input id="authDisplayName" class="input-control" type="text" maxlength="80" autocomplete="nickname" placeholder="Tên bạn muốn mọi người nhìn thấy"></div>
         <div class="field-group"><label class="field-label" for="authEmail">Email</label><input id="authEmail" class="input-control" type="email" autocomplete="email" required placeholder="email@example.com"></div>
         <div class="field-group"><label class="field-label" for="authPassword">Mật khẩu</label><input id="authPassword" class="input-control" type="password" autocomplete="current-password" minlength="6" required placeholder="Tối thiểu 6 ký tự"></div>
         <div style="display:flex;justify-content:flex-start;margin:4px 0 8px;">
@@ -3841,10 +3841,6 @@
       });
       document.getElementById("closeAuthModalBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("open"));
       document.getElementById("authSignUpBtn").addEventListener("click", signUpMember);
-      document.getElementById("authSignUpBtn").addEventListener("click", () => {
-        const group = document.getElementById("authDisplayNameGroup");
-        if (group) group.style.display = "block";
-      });
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);

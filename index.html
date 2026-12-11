@@ -1360,6 +1360,20 @@
 
       <div style="border-top:1px solid var(--paper-border);margin-top:24px;padding-top:20px;">
         <div class="section-head">
+          <span class="section-hanzi">專有 ·</span>
+          <h3 class="section-title" style="font-size:25px;">Xác minh danh tự độc quyền</h3>
+          <p class="section-sub">Chỉ hiển thị danh tự đăng ký mới đã khai báo độc quyền và đang chờ xác minh hoặc cần bổ sung. Danh tự cũ được giữ nguyên, không nằm trong quy trình này.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+          <button type="button" class="mini-btn" id="refreshNameExclusivityBtn">↻ Tải hồ sơ độc quyền</button>
+          <span id="nameExclusivityCount" style="font-size:13px;color:var(--ink-muted);"></span>
+        </div>
+        <div id="nameExclusivityFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
+        <div id="nameExclusivityList"></div>
+      </div>
+
+      <div style="border-top:1px solid var(--paper-border);margin-top:24px;padding-top:20px;">
+        <div class="section-head">
           <span class="section-hanzi">更改 ·</span>
           <h3 class="section-title" style="font-size:25px;">Yêu cầu chỉnh sửa / xóa</h3>
           <p class="section-sub">Các yêu cầu do thành viên gửi từ Bách danh lục. Hồ sơ gốc vẫn được giữ nguyên trong thời gian chờ xét duyệt.</p>
@@ -1680,7 +1694,7 @@
       currentProfileRole = data?.role || "member";
       const canManage = ["admin", "super_admin"].includes(currentProfileRole);
       if (adminTab) adminTab.style.display = canManage ? "inline-block" : "none";
-      if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); }
+      if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); loadNameExclusivityReviews(); }
     }
 
     function escapeAdminText(value) {
@@ -1767,6 +1781,7 @@
         feedback.textContent = "Đã duyệt hồ sơ thành công. Mã Danh thứ: " + data + ".";
         feedback.style.color = "var(--jade)";
         await loadPendingAdminRequests();
+        await loadNameExclusivityReviews();
       } catch (error) {
         feedback.textContent = "Chưa duyệt được hồ sơ: " + (error.message || "Lỗi không xác định.");
         feedback.style.color = "var(--crimson)";
@@ -1794,6 +1809,91 @@
       adminRequestsCache = data || [];
       feedback.textContent = adminRequestsCache.length ? "Đã tải toàn bộ hồ sơ đăng ký." : "Hiện chưa có hồ sơ đăng ký nào.";
       renderAdminRequests();
+    }
+
+    let nameExclusivityReviewsCache = [];
+
+    function renderNameExclusivityReviews() {
+      const list = document.getElementById("nameExclusivityList");
+      const count = document.getElementById("nameExclusivityCount");
+      if (!list || !count) return;
+      count.textContent = "Hồ sơ cần xử lý: " + nameExclusivityReviewsCache.length;
+      if (!nameExclusivityReviewsCache.length) {
+        list.innerHTML = '<p style="padding:14px;color:var(--ink-muted);text-align:center;">Hiện không có hồ sơ độc quyền mới nào cần xác minh.</p>';
+        return;
+      }
+      list.innerHTML = nameExclusivityReviewsCache.map(row => {
+        const items = (row.name_items || []).slice().sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0));
+        const names = items.length
+          ? items.map(item => '<li><strong>' + escapeAdminText(item.han_viet) + '</strong>' + (item.hanzi ? ' · ' + escapeAdminText(item.hanzi) : '') + '</li>').join('')
+          : '<li>Chưa có danh tự chi tiết</li>';
+        const evidence = safeAdminUrl(row.exclusivity_evidence_url);
+        const statusLabel = row.exclusivity_review_status === "needs_revision" ? "Cần bổ sung" : "Chờ xác minh";
+        return '<article class="admin-request-card" data-exclusivity-record-id="' + escapeAdminText(row.id) + '">' +
+          '<div class="admin-request-top"><div class="admin-request-owner">' + escapeAdminText(row.owner_name || "Chưa có chủ danh") + '</div><span class="admin-status">' + statusLabel + '</span></div>' +
+          '<div class="admin-request-meta">Mã Danh thứ: ' + escapeAdminText(row.catalog_code || "—") + '<br>Danh loại: ' + escapeAdminText(row.category || "—") +
+          '<br>Ngày khai báo độc quyền: ' + escapeAdminText(row.declared_exclusivity_date || "Chưa cung cấp") +
+          (evidence ? '<br><a class="fb-link" href="' + evidence + '" target="_blank" rel="noopener noreferrer">Mở minh chứng độc quyền</a>' : '<br>Chưa có đường dẫn minh chứng') +
+          '</div><ol class="admin-request-items">' + names + '</ol>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+          '<button type="button" class="mini-btn" data-exclusivity-decision="verified">Xác nhận độc quyền</button>' +
+          '<button type="button" class="mini-btn" data-exclusivity-decision="needs_revision">Yêu cầu bổ sung</button>' +
+          '<button type="button" class="mini-btn" data-exclusivity-decision="rejected">Từ chối</button>' +
+          '</div></article>';
+      }).join("");
+    }
+
+    async function loadNameExclusivityReviews() {
+      const list = document.getElementById("nameExclusivityList");
+      const feedback = document.getElementById("nameExclusivityFeedback");
+      const count = document.getElementById("nameExclusivityCount");
+      if (!list || !feedback || !count) return;
+      feedback.textContent = "Đang tải hồ sơ cần xác minh…";
+      const { data, error } = await supabaseClient
+        .from("name_records")
+        .select("id, catalog_code, category, owner_name, declared_exclusivity_date, exclusivity_evidence_url, exclusivity_review_status, source_type, name_items(han_viet, hanzi, sort_order)")
+        .eq("source_type", "new")
+        .eq("declared_exclusivity_status", "Đã độc quyền")
+        .in("exclusivity_review_status", ["pending", "needs_revision"])
+        .order("created_at", { ascending: true });
+      if (error) {
+        feedback.textContent = "Chưa tải được hồ sơ độc quyền: " + error.message;
+        count.textContent = "";
+        return;
+      }
+      nameExclusivityReviewsCache = data || [];
+      feedback.textContent = nameExclusivityReviewsCache.length
+        ? "Đã tải danh sách hồ sơ độc quyền cần xử lý."
+        : "Đã kiểm tra. Hiện không có hồ sơ nào cần xác minh.";
+      renderNameExclusivityReviews();
+    }
+
+    async function reviewNameExclusivity(recordId, decision, button) {
+      const record = nameExclusivityReviewsCache.find(row => row.id === recordId);
+      if (!record || !button) return;
+      const labels = { verified: "xác nhận độc quyền", needs_revision: "yêu cầu bổ sung", rejected: "từ chối" };
+      if (!window.confirm("Bạn xác nhận " + labels[decision] + " cho danh tự của " + (record.owner_name || "chủ danh này") + "?")) return;
+      const reviewNote = (window.prompt("Ghi chú xử lý (có thể để trống):") || "").trim();
+      button.disabled = true;
+      const feedback = document.getElementById("nameExclusivityFeedback");
+      feedback.textContent = "Đang cập nhật kết quả xác minh…";
+      try {
+        const { data, error } = await supabaseClient.rpc("review_name_exclusivity", {
+          p_record_id: recordId,
+          p_decision: decision,
+          p_review_note: reviewNote || null
+        });
+        if (error) throw error;
+        feedback.textContent = decision === "verified"
+          ? "Đã xác nhận độc quyền. Danh trạng chính thức đã được cập nhật."
+          : decision === "needs_revision"
+            ? "Đã chuyển hồ sơ sang trạng thái cần bổ sung."
+            : "Đã từ chối xác minh. Danh trạng chính thức vẫn là Chưa độc quyền.";
+        await loadNameExclusivityReviews();
+      } catch (error) {
+        feedback.textContent = "Chưa xử lý được hồ sơ: " + (error.message || "Lỗi không xác định.");
+        button.disabled = false;
+      }
     }
 
     let catalogChangeRequestsCache = [];
@@ -3509,6 +3609,7 @@
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
       document.getElementById("refreshCatalogChangeRequestsBtn").addEventListener("click", loadCatalogChangeRequests);
+      document.getElementById("refreshNameExclusivityBtn").addEventListener("click", loadNameExclusivityReviews);
       document.getElementById("refreshMemberHistoryBtn").addEventListener("click", loadMemberChangeHistory);
       document.getElementById("refreshMemberNotificationsBtn").addEventListener("click", loadMemberNotifications);
       document.getElementById("memberNotificationsList").addEventListener("click", async event => {
@@ -3531,6 +3632,13 @@
       document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestSort").addEventListener("change", renderAdminRequests);
       document.getElementById("adminRequestStatus").addEventListener("change", renderAdminRequests);
+      document.getElementById("nameExclusivityList").addEventListener("click", event => {
+        const button = event.target.closest("[data-exclusivity-decision]");
+        if (!button) return;
+        const card = button.closest("[data-exclusivity-record-id]");
+        if (!card) return;
+        reviewNameExclusivity(card.dataset.exclusivityRecordId, button.dataset.exclusivityDecision, button);
+      });
       document.getElementById("catalogChangeRequestsList").addEventListener("click", async event => {
         const decisionButton = event.target.closest("[data-change-decision]");
         if (decisionButton) {

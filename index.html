@@ -1329,7 +1329,7 @@
       <div class="section-head">
         <span class="section-hanzi">通知 ·</span>
         <h2 class="section-title">Thông báo của tôi</h2>
-        <p class="section-sub">Theo dõi kết quả xét duyệt yêu cầu chỉnh sửa, xóa và xác minh độc quyền danh tự.</p>
+        <p class="section-sub">Theo dõi kết quả xử lý hồ sơ đăng ký, yêu cầu chỉnh sửa, xóa và xác minh độc quyền danh tự.</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
         <button type="button" class="mini-btn" id="refreshMemberNotificationsBtn">↻ Tải thông báo</button>
@@ -2065,11 +2065,11 @@
       const notificationsTab = document.getElementById("memberNotificationsTabBtn");
       if (notificationsTab) notificationsTab.textContent = unread ? "Thông báo (" + unread + ")" : "Thông báo";
       count.textContent = "Tổng: " + rows.length + " · Chưa đọc: " + unread;
-      feedback.textContent = rows.length ? "Thông báo gồm kết quả xử lý yêu cầu chỉnh sửa, xóa hoặc xác minh độc quyền. Bạn có thể đánh dấu từng thông báo là đã đọc." : "Bạn chưa có thông báo nào.";
+      feedback.textContent = rows.length ? "Thông báo gồm kết quả hồ sơ đăng ký, yêu cầu chỉnh sửa, xóa và xác minh độc quyền. Bạn có thể đánh dấu từng thông báo là đã đọc." : "Bạn chưa có thông báo nào.";
       list.innerHTML = rows.map(row => {
         const created = row.created_at ? new Date(row.created_at).toLocaleString("vi-VN") : "Không rõ";
         return '<article style="margin:10px 0;padding:14px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;' + (row.is_read ? '' : 'border-left:4px solid var(--gold);') + '">' +
-          '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><div><span class="pill ' + (row.name_record_id ? 'pill-ok' : 'pill-group') + '" style="margin-right:6px;">' + (row.name_record_id ? 'Xác minh độc quyền' : (row.registration_request_id ? 'Hồ sơ đăng ký' : 'Yêu cầu sửa / xóa')) + '</span><strong>' + escapeAdminText(row.title) + '</strong></div><span style="font-size:12px;color:var(--ink-muted);">' + (row.is_read ? 'Đã đọc' : 'Chưa đọc') + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;"><div><span class="pill ' + (row.name_record_id ? 'pill-ok' : (row.registration_request_id ? 'pill-group' : 'pill-group')) + '" style="margin-right:6px;">' + (row.name_record_id ? 'Xác minh độc quyền' : (row.registration_request_id ? 'Hồ sơ đăng ký' : 'Yêu cầu sửa / xóa')) + '</span><strong>' + escapeAdminText(row.title) + '</strong></div><span style="font-size:12px;color:var(--ink-muted);">' + (row.is_read ? 'Đã đọc' : 'Chưa đọc') + '</span></div>' +
           '<p style="font-size:13px;line-height:1.6;margin:8px 0;">' + escapeAdminText(row.message) + '</p>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12px;color:var(--ink-muted);">' + escapeAdminText(created) + '</span>' +
           (!row.is_read ? '<button type="button" class="mini-btn" data-notification-read="' + escapeAdminText(row.id) + '">Đánh dấu đã đọc</button>' : '') +

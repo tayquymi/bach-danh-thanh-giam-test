@@ -2480,9 +2480,7 @@
         declared_exclusivity_status: payload.exclusiveStatus,
         exclusivity_evidence_url: payload.isExclusive ? (payload.proofVal || null) : null,
         declared_exclusivity_date: payload.isExclusive ? (payload.exclusiveDate || null) : null,
-        origin_notes: payload.note || null,
-        review_status: "pending",
-        submitted_at: new Date().toISOString()
+        origin_notes: payload.note || null
       };
       const { data: requestRow, error: requestError } = await supabaseClient
         .from("registration_requests")

@@ -3732,126 +3732,27 @@
       const q = (rawQuery || "").trim();
       const resultContainer = document.getElementById("searchResults");
       if (!q) {
-        resultContainer.innerHTML = `<p style="color: var(--ink-muted); font-size: 13.5px;">Hãy nhập danh tự hoặc tên chủ danh để bắt đầu tra cứu.</p>`;
+        resultContainer.innerHTML = `<p style="color: var(--ink-muted); font-size: 13.5px;">Hãy nhập danh tự cần tra cứu.</p>`;
         return;
       }
 
-      const qLower = q.toLowerCase();
-      const qStripped = stripDiacritics(q);
-
-      const ownerMatches = records.filter((rec) => {
-        const owner = rec.owner || "";
-        return (
-          owner.toLowerCase().includes(qLower) ||
-          stripDiacritics(owner).includes(qStripped)
-        );
+      const matches = [];
+      records.forEach((record) => {
+        const info = evaluateMatch(q, q, record);
+        if (info) matches.push({ record, info });
       });
 
-      const grouped = { 1: [], 2: [], 3: [], 4: [] };
-      const relatedGroupMap = new Map();
+      matches.sort((a, b) => a.info.level - b.info.level || String(a.record.code || "").localeCompare(String(b.record.code || ""), "vi"));
 
-      records.forEach((rec) => {
-        const res = evaluateMatch(q, q, rec);
-        if (res) {
-          grouped[res.level].push({ record: rec, info: res });
-          const recCat = normalizeCategoryType(rec.categoryType);
-          if (isLinkedCategory(recCat)) {
-            const siblings = getLinkedGroupItems(rec);
-            siblings.forEach((sib) => {
-              const key = `${sib.code || ""}||${sib.name || ""}`;
-              if (!relatedGroupMap.has(key)) {
-                relatedGroupMap.set(key, {
-                  sourceName: rec.name,
-                  categoryType: recCat,
-                  item: sib
-                });
-              }
-            });
-            if (Array.isArray(rec.groupMembers)) {
-              rec.groupMembers.forEach((memberName) => {
-                const alreadyInRecords = records.some(
-                  (r) => stripDiacritics(r.name) === stripDiacritics(memberName)
-                );
-                const key = `MEMBER||${memberName}`;
-                if (!alreadyInRecords && !relatedGroupMap.has(key)) {
-                  relatedGroupMap.set(key, {
-                    sourceName: rec.name,
-                    categoryType: recCat,
-                    item: {
-                      name: memberName,
-                      owner: rec.owner,
-                      categoryType: recCat,
-                      exclusiveStatus: rec.exclusiveStatus,
-                      createdDate: rec.createdDate,
-                      usageProof: rec.usageProof,
-                      proof: rec.proof,
-                      note: rec.note
-                    }
-                  });
-                }
-              });
-            }
-          }
-        }
-      });
-
-      let html = "";
-
-      if (relatedGroupMap.size > 0) {
-        const listArr = [...relatedGroupMap.values()];
-        const hasPair = listArr.some((x) => x.categoryType === "Tên đôi");
-        const hasGroup = listArr.some((x) => x.categoryType === "Tập thể");
-        const headerBadge = hasPair && !hasGroup ? "Tên đôi" : hasGroup && !hasPair ? "Tập thể" : "Tên đôi / Tập thể";
-
-        html += `<div class="level-group" style="border-color: var(--crimson); background: #fffbf4;">
+      if (matches.length === 0) {
+        resultContainer.innerHTML = `<div class="level-group">
           <div class="level-header">
-            <span>💞 Danh tự cùng cặp / cùng bộ (${listArr.length})</span>
-            <span class="pill pill-group">${escapeHtml(headerBadge)}</span>
-          </div>`;
-
-        listArr.forEach(({ sourceName, categoryType, item }) => {
-          const relationText = categoryType === "Tên đôi" ? "Cùng tên đôi với" : "Cùng bộ tập thể với";
-          html += `<div class="match-card">
-            <div>
-              <strong>${escapeHtml(item.name)}</strong>
-              ${item.hanzi ? `<span class="catalog-hanzi">[${escapeHtml(item.hanzi)}]</span>` : ""}
-              — ${relationText} <strong>${escapeHtml(sourceName)}</strong> · Chủ danh: <strong>${escapeHtml(item.owner || "Chưa rõ")}</strong>
-              ${renderUsageProofLinkHtml(item.usageProof)}
-              ${renderProofLinkHtml(item.proof)}
-            </div>
-            <div style="font-size: 12.5px; color: var(--ink-muted); margin-top: 2px;">
-              Danh trạng: <strong>${escapeHtml(item.exclusiveStatus || "Chưa độc quyền")}</strong>${item.note ? `<div class="note-display" style="margin-top: 4px;">Lưu ký: ${escapeHtml(item.note)}</div>` : ""}
-            </div>
-          </div>`;
-        });
-
-        html += `</div>`;
-      }
-
-      if (ownerMatches.length > 0) {
-        const uniqueOwners = [...new Set(ownerMatches.map((r) => r.owner))];
-        html += `<div class="level-group" style="border-color: var(--gold);">
-          <div class="level-header">
-            <span>🏛 Hồ sơ chủ danh khớp tìm kiếm (${uniqueOwners.length})</span>
-            <span class="pill pill-ok">Chủ danh</span>
-          </div>`;
-
-        uniqueOwners.forEach((ownerName) => {
-          const listOfOwner = records.filter((r) => r.owner === ownerName);
-          const fb = listOfOwner.find((r) => r.fbLink)?.fbLink || "";
-          html += `<div class="match-card">
-            <div><strong>${escapeHtml(ownerName)}</strong> ${fb ? `— <a class="fb-link" href="${escapeAttr(fb)}" target="_blank" rel="noopener noreferrer">Duyên kết</a>` : ""}</div>
-            <ul style="margin: 6px 0 0 18px; padding: 0;">
-              ${listOfOwner
-                .map(
-                  (item) =>
-                    `<li><strong>${escapeHtml(item.name)}</strong> ${item.hanzi ? `<span class="catalog-hanzi">(${escapeHtml(item.hanzi)})</span>` : ""} [${escapeHtml(normalizeCategoryType(item.categoryType))}] — Khai lập: ${escapeHtml(formatDisplayDate(item.createdDate))} · <em>${escapeHtml(item.exclusiveStatus || "Chưa độc quyền")}</em> ${renderUsageProofLinkHtml(item.usageProof)} ${renderProofLinkHtml(item.proof)}${item.note ? `<div class="note-display" style="margin-top: 2px;">${escapeHtml(item.note)}</div>` : ""}</li>`
-                )
-                .join("")}
-            </ul>
-          </div>`;
-        });
-        html += `</div>`;
+            <span>Không tìm thấy danh tự khớp</span>
+            <span class="pill pill-ok">Chưa có kết quả</span>
+          </div>
+          <p style="margin:0;font-size:13.5px;color:var(--ink-muted);">Không có danh tự nào khớp với từ khóa “<strong>${escapeHtml(q)}</strong>”.</p>
+        </div>`;
+        return;
       }
 
       const levelMeta = {
@@ -3860,49 +3761,48 @@
         3: { title: "Mức 3 — Trùng một phần lớn (2/3, 3/4)", pillClass: "pill-warn" },
         4: { title: "Mức 4 — Trùng 2/2 trong tên dài hơn", pillClass: "pill-warn" }
       };
+      const grouped = { 1: [], 2: [], 3: [], 4: [] };
+      matches.forEach((match) => grouped[match.info.level].push(match));
 
-      let totalNameMatches = 0;
-      [1, 2, 3, 4].forEach((lvl) => {
-        const arr = grouped[lvl];
-        totalNameMatches += arr.length;
-        if (arr.length === 0) return;
+      let html = `<div class="level-header" style="margin-bottom:12px;">
+        <strong>Tìm thấy ${matches.length.toLocaleString("vi-VN")} danh tự khớp</strong>
+        <span class="pill pill-ok">Kết quả tra cứu</span>
+      </div>`;
 
+      [1, 2, 3, 4].forEach((level) => {
+        const items = grouped[level];
+        if (!items.length) return;
         html += `<div class="level-group">
           <div class="level-header">
-            <span>${levelMeta[lvl].title} (${arr.length})</span>
-            <span class="pill ${levelMeta[lvl].pillClass}">${arr.length} kết quả</span>
+            <span>${levelMeta[level].title}</span>
+            <span class="pill ${levelMeta[level].pillClass}">${items.length} kết quả</span>
           </div>`;
-
-        arr.forEach(({ record, info }) => {
-          html += `<div class="match-card">
-            <div>
-              <strong>${escapeHtml(record.name)}</strong>
-              ${record.hanzi ? `<span class="catalog-hanzi">[${escapeHtml(record.hanzi)}]</span>` : ""}
-              <span class="pill pill-group" style="margin-left: 4px;">${escapeHtml(normalizeCategoryType(record.categoryType))}</span>
-              — Chủ danh: <strong>${escapeHtml(record.owner || "Chưa rõ")}</strong>
-              ${record.fbLink ? `· <a class="fb-link" href="${escapeAttr(record.fbLink)}" target="_blank" rel="noopener noreferrer">Duyên kết</a>` : ""}
-              ${renderUsageProofLinkHtml(record.usageProof)}              ${renderProofLinkHtml(record.proof)}
+        items.forEach(({ record, info }) => {
+          const detailRows = [
+            [ "Mã danh lục", record.code || "—" ],
+            [ "Trạng thái danh tự", record.exclusiveStatus || "Chưa độc quyền" ],
+            [ "Chủ danh", record.owner || "Chưa rõ" ],
+            [ "Ngày khai lập", formatDisplayDate(record.createdDate) ],
+            [ "Ngày xác nhận độc quyền", formatDisplayDate(record.exclusiveDate) ]
+          ];
+          html += `<article class="match-card" style="padding:14px 2px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div class="catalog-name">${escapeHtml(record.name || "Chưa có danh tự")}</div>
+                ${record.hanzi ? `<div class="catalog-hanzi">${escapeHtml(record.hanzi)}</div>` : ""}
+              </div>
+              <span class="pill ${levelMeta[level].pillClass}">${escapeHtml(info.detail)}</span>
             </div>
-            <div style="font-size: 12.5px; color: var(--ink-muted); margin-top: 2px;">
-              ${escapeHtml(info.detail)} · Danh trạng: <strong>${escapeHtml(record.exclusiveStatus || "Chưa độc quyền")}</strong>${record.note ? `<div class="note-display" style="margin-top: 4px;">Lưu ký: ${escapeHtml(record.note)}</div>` : ""}
+            <div class="catalog-meta" style="margin-top:9px;">
+              ${detailRows.map(([label, value]) => `<div><strong>${label}:</strong> ${escapeHtml(value)}</div>`).join("")}
+              <div><strong>Facebook:</strong> ${record.fbLink ? `<a class="fb-link" href="${escapeAttr(record.fbLink)}" target="_blank" rel="noopener noreferrer">Mở Facebook / Duyên kết</a>` : "Chưa cung cấp"}</div>
+              <div><strong>Minh chứng khai lập:</strong> ${record.usageProof ? (/^https?:\/\//i.test(String(record.usageProof).trim()) ? `<a class="fb-link" href="${escapeAttr(record.usageProof)}" target="_blank" rel="noopener noreferrer">Xem minh chứng</a>` : escapeHtml(record.usageProof)) : "Chưa cung cấp"}</div>
+              <div><strong>Minh chứng độc quyền:</strong> ${record.proof ? (/^https?:\/\//i.test(String(record.proof).trim()) ? `<a class="fb-link" href="${escapeAttr(record.proof)}" target="_blank" rel="noopener noreferrer">Xem minh chứng</a>` : escapeHtml(record.proof)) : "Chưa cung cấp"}</div>
             </div>
-          </div>`;
+          </article>`;
         });
-
         html += `</div>`;
       });
-
-      if (totalNameMatches === 0 && ownerMatches.length === 0 && relatedGroupMap.size === 0) {
-        html = `<div class="level-group">
-          <div class="level-header">
-            <span>Không phát hiện trùng lặp ở Mức 1 – Mức 4</span>
-            <span class="pill pill-ok">Khả dụng</span>
-          </div>
-          <p style="margin: 0; font-size: 13.5px; color: var(--ink-muted);">
-            Danh tự "<strong>${escapeHtml(q)}</strong>" chưa có trùng lặp mức 1–4 trong kho hiện tại. Bạn có thể chuyển sang tab <strong>Đăng ký danh tự</strong> để lập hồ sơ.
-          </p>
-        </div>`;
-      }
 
       resultContainer.innerHTML = html;
     }

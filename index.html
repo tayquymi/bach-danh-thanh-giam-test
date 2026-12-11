@@ -1399,6 +1399,20 @@
         <div id="catalogChangeRequestsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
         <div id="catalogChangeRequestsList"></div>
       </div>
+
+      <div style="border-top:1px solid var(--paper-border);margin-top:24px;padding-top:20px;">
+        <div class="section-head">
+          <span class="section-hanzi">記錄 ·</span>
+          <h3 class="section-title" style="font-size:25px;">Nhật ký xét duyệt</h3>
+          <p class="section-sub">Lưu lại các thao tác duyệt hồ sơ đăng ký, xác minh độc quyền và xử lý yêu cầu chỉnh sửa / xóa. Chỉ Admin có quyền xem.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+          <button type="button" class="mini-btn" id="refreshAdminAuditLogsBtn">↻ Tải nhật ký</button>
+          <span id="adminAuditLogCount" style="font-size:13px;color:var(--ink-muted);"></span>
+        </div>
+        <div id="adminAuditLogsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
+        <div id="adminAuditLogsList"></div>
+      </div>
     </section>
 
     <footer class="site-footer">
@@ -1708,7 +1722,7 @@
       currentProfileRole = data?.role || "member";
       const canManage = ["admin", "super_admin"].includes(currentProfileRole);
       if (adminTab) adminTab.style.display = canManage ? "inline-block" : "none";
-      if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); loadNameExclusivityReviews(); }
+      if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); loadNameExclusivityReviews(); loadAdminAuditLogs(); }
     }
 
     function escapeAdminText(value) {
@@ -2037,6 +2051,76 @@
         ? "Đã tải danh sách yêu cầu sửa / xóa. Với yêu cầu đang chờ, Admin có thể xem chi tiết, duyệt hoặc từ chối."
         : "Chưa có yêu cầu sửa hoặc xóa nào.";
       renderCatalogChangeRequests();
+    }
+
+    async function loadAdminAuditLogs() {
+      const list = document.getElementById("adminAuditLogsList");
+      const feedback = document.getElementById("adminAuditLogsFeedback");
+      const count = document.getElementById("adminAuditLogCount");
+      if (!list || !feedback || !count) return;
+      if (!["admin", "super_admin"].includes(currentProfileRole)) {
+        feedback.textContent = "Tài khoản hiện tại không có quyền xem nhật ký quản trị.";
+        list.innerHTML = "";
+        count.textContent = "";
+        return;
+      }
+
+      feedback.textContent = "Đang tải nhật ký xét duyệt…";
+      const { data, error } = await supabaseClient
+        .from("audit_logs")
+        .select("id,actor_id,action,target_table,target_id,details,created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (error) {
+        feedback.textContent = "Chưa tải được nhật ký: " + error.message;
+        list.innerHTML = "";
+        count.textContent = "";
+        return;
+      }
+
+      const rows = data || [];
+      count.textContent = "Hiển thị " + rows.length + " / tối đa 100 hoạt động gần nhất";
+      feedback.textContent = rows.length
+        ? "Nhật ký được sắp xếp từ mới nhất đến cũ nhất. ID tài khoản là mã người thực hiện thao tác."
+        : "Chưa có hoạt động nào được ghi vào nhật ký.";
+
+      const actionLabels = {
+        approve_registration_request: "Duyệt hồ sơ đăng ký",
+        review_name_exclusivity: "Xét duyệt độc quyền",
+        review_catalog_change_request: "Xử lý yêu cầu sửa / xóa"
+      };
+      const decisionLabels = {
+        approved: "Đã duyệt",
+        rejected: "Đã từ chối",
+        verified: "Đã xác nhận độc quyền",
+        needs_revision: "Yêu cầu bổ sung"
+      };
+
+      list.innerHTML = rows.map(row => {
+        const details = row.details && typeof row.details === "object" ? row.details : {};
+        const when = row.created_at ? new Date(row.created_at).toLocaleString("vi-VN") : "—";
+        const action = actionLabels[row.action] || row.action || "Hoạt động khác";
+        const decision = decisionLabels[details.decision] || decisionLabels[details.decision] || details.decision || "—";
+        const requestType = details.request_type === "edit" ? "Chỉnh sửa" : details.request_type === "delete" ? "Xóa" : "";
+        const subject = requestType ? "Yêu cầu " + requestType.toLowerCase() : "";
+        const note = details.review_note || "";
+        const code = details.catalog_code ? " · Mã danh lục: " + escapeAdminText(details.catalog_code) : "";
+        const target = row.target_id ? escapeAdminText(row.target_id) : "—";
+        const actor = row.actor_id ? escapeAdminText(row.actor_id) : "Không rõ";
+        return '<article style="border:1px solid var(--paper-border);border-radius:10px;padding:13px;margin:10px 0;background:#fffdf9;">' +
+          '<div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;">' +
+            '<strong style="color:var(--crimson-dark);">' + escapeAdminText(action) + '</strong>' +
+            '<span class="status-pill">' + escapeAdminText(decision) + '</span>' +
+          '</div>' +
+          '<div style="font-size:13px;line-height:1.7;margin-top:8px;color:var(--ink-muted);">' +
+            '<div><strong>Thời gian:</strong> ' + escapeAdminText(when) + '</div>' +
+            '<div><strong>Người thực hiện (ID):</strong> ' + actor + '</div>' +
+            (subject ? '<div><strong>Loại yêu cầu:</strong> ' + escapeAdminText(subject) + '</div>' : '') +
+            '<div><strong>Mã hồ sơ liên quan:</strong> ' + target + code + '</div>' +
+            (note ? '<div><strong>Ghi chú / lý do:</strong> ' + escapeAdminText(note) + '</div>' : '') +
+          '</div></article>';
+      }).join("");
     }
 
     async function loadMemberNotifications() {
@@ -3743,6 +3827,7 @@
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
       document.getElementById("refreshCatalogChangeRequestsBtn").addEventListener("click", loadCatalogChangeRequests);
+      document.getElementById("refreshAdminAuditLogsBtn").addEventListener("click", loadAdminAuditLogs);
       document.getElementById("refreshNameExclusivityBtn").addEventListener("click", loadNameExclusivityReviews);
       document.getElementById("refreshMemberHistoryBtn").addEventListener("click", loadMemberChangeHistory);
       document.getElementById("refreshMemberNotificationsBtn").addEventListener("click", loadMemberNotifications);

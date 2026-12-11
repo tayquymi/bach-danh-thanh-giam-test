@@ -3830,6 +3830,10 @@
       });
 
       resultContainer.innerHTML = html;
+      } catch (error) {
+        console.error("Public catalog search failed:", error);
+        resultContainer.innerHTML = `<div class="level-group"><p style="margin:0;color:var(--crimson);">Chưa thể tra cứu lúc này. Vui lòng thử lại sau.</p></div>`;
+      }
     }
 
     function getAllDraftNamesAndHanzi() {

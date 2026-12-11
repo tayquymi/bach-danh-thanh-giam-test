@@ -3085,6 +3085,8 @@
         setDefaultCreatedDateInput();
         setupCategoryFormMode();
         syncExclusiveProofUI(document.getElementById("regExclusive"), document.getElementById("regProofBox"), document.getElementById("regProofLink"));
+        document.getElementById("regExclusiveDate").required = false;
+        document.getElementById("regExclusiveDate").value = "";
         document.getElementById("liveConflictBox").innerHTML = "";
         document.getElementById("liveConflictBoxSingle").innerHTML = "";
       } catch (error) {

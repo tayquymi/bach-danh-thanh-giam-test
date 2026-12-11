@@ -2092,6 +2092,33 @@
         const { data: profiles } = await supabaseClient.from("profiles").select("id,display_name").in("id", actorIds);
         (profiles || []).forEach(profile => { actorNames[profile.id] = profile.display_name; });
       }
+
+      // Tra mã hồ sơ đăng ký và mã danh lục để nhật ký không phải hiện UUID.
+      const registrationIds = [...new Set(rows
+        .filter(row => row.target_table === "registration_requests" && row.target_id)
+        .map(row => row.target_id))];
+      const recordIds = [...new Set(rows.flatMap(row => {
+        if (row.target_table === "name_records" && row.target_id) return [row.target_id];
+        if (row.target_table === "catalog_change_requests" && row.details?.record_id) return [row.details.record_id];
+        if (row.details?.name_record_id) return [row.details.name_record_id];
+        return [];
+      }))];
+      const applicationCodes = {};
+      const catalogCodes = {};
+      if (registrationIds.length) {
+        const { data: requests } = await supabaseClient
+          .from("registration_requests")
+          .select("id,application_code")
+          .in("id", registrationIds);
+        (requests || []).forEach(request => { applicationCodes[request.id] = request.application_code; });
+      }
+      if (recordIds.length) {
+        const { data: nameRecords } = await supabaseClient
+          .from("name_records")
+          .select("id,catalog_code")
+          .in("id", recordIds);
+        (nameRecords || []).forEach(record => { catalogCodes[record.id] = record.catalog_code; });
+      }
       count.textContent = "Hiển thị " + rows.length + " / tối đa 100 hoạt động gần nhất";
       feedback.textContent = rows.length
         ? "Nhật ký được sắp xếp từ mới nhất đến cũ nhất. Tên tài khoản được lấy từ hồ sơ thành viên."
@@ -2117,8 +2144,13 @@
         const requestType = details.request_type === "edit" ? "Chỉnh sửa" : details.request_type === "delete" ? "Xóa" : "";
         const subject = requestType ? "Yêu cầu " + requestType.toLowerCase() : "";
         const note = details.review_note || "";
-        const code = details.catalog_code ? " · Mã danh lục: " + escapeAdminText(details.catalog_code) : "";
-        const target = details.application_code ? escapeAdminText(details.application_code) : (row.target_id ? escapeAdminText(row.target_id) : "—");
+        const recordId = row.target_table === "name_records" ? row.target_id : (details.record_id || details.name_record_id || "");
+        const catalogCode = details.catalog_code || catalogCodes[recordId] || "";
+        const code = catalogCode ? " · Mã danh lục: " + escapeAdminText(catalogCode) : "";
+        const applicationCode = details.application_code || applicationCodes[row.target_id] || "";
+        const target = applicationCode
+          ? escapeAdminText(applicationCode)
+          : (catalogCode ? "Danh lục " + escapeAdminText(catalogCode) : (row.target_id ? escapeAdminText(row.target_id) : "—"));
         const actor = row.actor_id ? escapeAdminText(actorNames[row.actor_id] || "Tài khoản quản trị") : "Không rõ";
         return '<article style="border:1px solid var(--paper-border);border-radius:10px;padding:13px;margin:10px 0;background:#fffdf9;">' +
           '<div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;">' +

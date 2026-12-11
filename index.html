@@ -1301,7 +1301,7 @@
       <div class="section-head">
         <span class="section-hanzi">記錄 ·</span>
         <h2 class="section-title">Lịch sử yêu cầu của tôi</h2>
-        <p class="section-sub">Theo dõi các yêu cầu chỉnh sửa hoặc xóa danh tự đã gửi và kết quả xét duyệt.</p>
+        <p class="section-sub">Theo dõi yêu cầu chỉnh sửa, xóa và kết quả xác minh độc quyền danh tự.</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
         <button type="button" class="mini-btn" id="refreshMemberHistoryBtn">↻ Tải lịch sử</button>
@@ -1309,6 +1309,13 @@
       </div>
       <div id="memberHistoryFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
       <div id="memberHistoryList"></div>
+      <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--paper-border);">
+        <h3 style="font-family:var(--font-display);font-size:20px;margin:0 0 8px;">Lịch sử xác minh độc quyền</h3>
+        <p style="font-size:13px;color:var(--ink-muted);line-height:1.6;">Kết quả xác minh, thời điểm Admin xử lý và ghi chú phản hồi (nếu có).</p>
+        <div id="memberExclusivityHistoryCount" style="font-size:13px;color:var(--ink-muted);margin:8px 0;"></div>
+        <div id="memberExclusivityHistoryFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:10px;"></div>
+        <div id="memberExclusivityHistoryList"></div>
+      </div>
     </section>
 
     <section class="panel" id="panel-notifications">
@@ -2027,11 +2034,17 @@
       const list = document.getElementById("memberHistoryList");
       const feedback = document.getElementById("memberHistoryFeedback");
       const count = document.getElementById("memberHistoryCount");
+      const exclusivityList = document.getElementById("memberExclusivityHistoryList");
+      const exclusivityFeedback = document.getElementById("memberExclusivityHistoryFeedback");
+      const exclusivityCount = document.getElementById("memberExclusivityHistoryCount");
       if (!list || !feedback || !count) return;
       if (!currentAuthUser) {
         feedback.textContent = "Vui lòng đăng nhập để xem lịch sử yêu cầu.";
         list.innerHTML = "";
         count.textContent = "";
+        if (exclusivityFeedback) exclusivityFeedback.textContent = "Vui lòng đăng nhập để xem lịch sử xác minh độc quyền.";
+        if (exclusivityList) exclusivityList.innerHTML = "";
+        if (exclusivityCount) exclusivityCount.textContent = "";
         return;
       }
       feedback.textContent = "Đang tải lịch sử yêu cầu…";
@@ -2062,6 +2075,37 @@
           (row.review_note ? '<div style="font-size:13px;margin-top:7px;">Phản hồi Admin: ' + escapeAdminText(row.review_note) + '</div>' : '') +
           '</article>';
       }).join("");
+
+      if (exclusivityList && exclusivityFeedback && exclusivityCount) {
+        exclusivityFeedback.textContent = "Đang tải lịch sử xác minh độc quyền…";
+        const { data: reviewRows, error: reviewError } = await supabaseClient.rpc("get_my_exclusivity_history");
+        if (reviewError) {
+          exclusivityFeedback.textContent = "Chưa tải được lịch sử xác minh: " + reviewError.message;
+          exclusivityList.innerHTML = "";
+          exclusivityCount.textContent = "";
+        } else {
+          const history = reviewRows || [];
+          const reviewStatuses = {
+            pending: "Đang chờ xác minh",
+            needs_revision: "Cần bổ sung",
+            verified: "Đã xác nhận độc quyền",
+            rejected: "Đã từ chối"
+          };
+          exclusivityCount.textContent = "Tổng số hồ sơ: " + history.length;
+          exclusivityFeedback.textContent = history.length
+            ? "Các hồ sơ độc quyền bạn đã đăng ký và kết quả xử lý của Admin."
+            : "Bạn chưa có hồ sơ đăng ký độc quyền cần xác minh.";
+          exclusivityList.innerHTML = history.map(row => {
+            const reviewed = row.reviewed_at ? new Date(row.reviewed_at).toLocaleString("vi-VN") : "";
+            const color = row.review_status === "verified" ? "var(--jade)" : row.review_status === "rejected" ? "var(--crimson)" : "var(--gold-dark)";
+            return '<article class="admin-request-card" style="margin:10px 0;padding:14px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">' +
+              '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;"><strong>' + escapeAdminText((row.catalog_code ? "Mã " + row.catalog_code + " · " : "") + (row.owner_name || "Danh tự")) + '</strong><strong style="color:' + color + ';">' + escapeAdminText(reviewStatuses[row.review_status] || row.review_status || "Chưa rõ") + '</strong></div>' +
+              '<div style="font-size:13px;color:var(--ink-muted);margin-top:7px;">Ngày khai báo độc quyền: ' + escapeAdminText(row.declared_exclusivity_date || "—") + (reviewed ? ' · Admin xử lý: ' + escapeAdminText(reviewed) : '') + '</div>' +
+              (row.review_note ? '<div style="font-size:13px;margin-top:7px;">Phản hồi Admin: ' + escapeAdminText(row.review_note) + '</div>' : (reviewed ? '<div style="font-size:13px;margin-top:7px;">Admin chưa để lại ghi chú.</div>' : '')) +
+              '</article>';
+          }).join("");
+        }
+      }
     }
 
     function showPasswordRecoveryPanel(message = "") {

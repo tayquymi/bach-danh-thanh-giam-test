@@ -2316,7 +2316,7 @@
       }
 
       document.addEventListener("click", function (event) {
-        var btn = event.target.closest(".tab-btn");
+        var btn = event.target.closest(".tab-btn, [data-tab]");
         if (!btn) return;
         event.preventDefault();
         activateTab(btn.getAttribute("data-tab"));

@@ -1524,6 +1524,85 @@
       .catalog-name {font-size:23px}
     }
 
+  
+    /* Major homepage transformation: illustrated ink-wash landing */
+    .home-landing {margin:-34px -38px 0;overflow:hidden;background:#f4f6f3}
+    .home-mist-scene {height:590px;min-height:520px;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#dce6e8 0%,#f4f6f3 53%,#d8e1df 100%)}
+    .home-mist-scene:before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 73% 22%,rgba(255,255,255,.92),transparent 29%),radial-gradient(ellipse at 20% 82%,rgba(255,255,255,.72),transparent 32%),linear-gradient(90deg,rgba(247,249,246,.78),rgba(247,249,246,.10) 58%,rgba(247,249,246,.22))}
+    .home-mist-scene:after {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 70%,rgba(244,246,243,.88));pointer-events:none}
+    .scene-art {position:absolute;z-index:-1;inset:0;width:100%;height:100%;opacity:.92}
+    .scene-moon {position:absolute;right:18%;top:12%;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.42);box-shadow:0 0 70px 30px rgba(255,255,255,.35)}
+    .scene-copy {position:absolute;left:10%;top:50%;transform:translateY(-50%);width:min(610px,68%);z-index:2}
+    .scene-kicker,.band-kicker {font:12px 'Noto Serif SC',serif;letter-spacing:.28em;color:#8c744c}
+    .scene-seal {position:absolute;right:5%;top:2px;border:1px solid #a68c5e;color:#8e3039;width:48px;height:60px;display:grid;place-content:center;text-align:center;font:25px 'Noto Serif SC',serif;line-height:1.05}
+    .scene-seal small {font-size:14px}
+    .scene-copy h2 {font:700 clamp(48px,7vw,88px)/1.2 'Noto Serif SC',serif;letter-spacing:.12em;color:#202a31;margin:22px 0 8px;text-shadow:0 3px 20px rgba(255,255,255,.7)}
+    .scene-copy h2 em {font-style:normal;color:#7c3037}
+    .scene-chinese {font:18px 'Noto Serif SC',serif;letter-spacing:.25em;color:#8c744c;margin:18px 0}
+    .scene-intro {font:16px/2 'Noto Serif SC',serif;color:#4d5b5e;max-width:470px}
+    .scene-actions {display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+    .scene-actions button,.home-landing button {cursor:pointer;font-family:'Noto Serif SC',serif}
+    .scene-primary,.scene-secondary {padding:13px 23px;border:1px solid #8b3038;font-size:14px;letter-spacing:.08em}
+    .scene-primary {background:#7f2934;color:#fff}
+    .scene-primary span {margin-left:15px;color:#e6d4a8}
+    .scene-secondary {background:rgba(255,255,255,.42);color:#6e2932;border-color:#a58c60}
+    .scene-side-note {position:absolute;right:5%;top:40%;writing-mode:vertical-rl;font:15px/2 'Noto Serif SC',serif;letter-spacing:.3em;color:rgba(49,66,70,.58)}
+    .scene-bottom-note {position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#697a7a;font:11px 'Noto Serif SC',serif;letter-spacing:.35em}
+    .home-intro {padding:76px 7% 82px;background:linear-gradient(180deg,#f8f9f6,#edf1ee);text-align:center}
+    .intro-heading span {font:13px 'Noto Serif SC',serif;letter-spacing:.4em;color:#9a8054}
+    .intro-heading h3,.home-bottom-cta h3 {font:clamp(28px,4vw,42px) 'Noto Serif SC',serif;letter-spacing:.12em;color:#26343a;margin:13px 0}
+    .intro-heading p {font:14px 'Noto Serif SC',serif;letter-spacing:.1em;color:#788487}
+    .intro-columns {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px;text-align:left}
+    .intro-columns article {position:relative;min-height:245px;padding:30px 25px;background:rgba(255,255,255,.76);border:1px solid #d6ded9;box-shadow:0 12px 32px rgba(43,58,60,.06)}
+    .intro-number {position:absolute;right:20px;top:15px;font:32px 'Noto Serif SC',serif;color:rgba(155,130,82,.22)}
+    .intro-icon {width:48px;height:48px;display:grid;place-items:center;border:1px solid #b39b6d;color:#8a3039;font:26px 'Noto Serif SC',serif;margin-bottom:22px}
+    .intro-columns h4 {font:21px 'Noto Serif SC',serif;color:#29373c;margin:0 0 12px}
+    .intro-columns p {font:14px/1.9 'Noto Serif SC',serif;color:#687578;min-height:78px}
+    .intro-columns button {border:0;border-bottom:1px solid #b39b6d;padding:8px 0;background:none;color:#80313a;font-size:13px}
+    .home-dark-band {min-height:260px;display:flex;align-items:center;justify-content:center;gap:9%;padding:55px 9%;position:relative;overflow:hidden;background:linear-gradient(115deg,#18252d,#29383c 55%,#17232b);color:#f2eee4}
+    .home-dark-band:after {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 12% 100%,rgba(192,204,193,.18),transparent 38%),radial-gradient(ellipse at 90% 0%,rgba(164,139,89,.16),transparent 35%);pointer-events:none}
+    .dark-band-art {font:100px/.85 'Noto Serif SC',serif;color:rgba(221,209,177,.22);writing-mode:vertical-rl;letter-spacing:-.15em}
+    .dark-band-art span {margin-right:34px}
+    .home-dark-band>div:last-child {max-width:540px;z-index:1}
+    .home-dark-band .band-kicker {color:#c3a875}
+    .home-dark-band h3 {font:clamp(26px,4vw,38px) 'Noto Serif SC',serif;letter-spacing:.1em;margin:15px 0}
+    .home-dark-band p {font:15px/2 'Noto Serif SC',serif;color:#c5c9c3}
+    .home-dark-band button {margin-top:12px;padding:12px 18px;background:transparent;border:1px solid #ad925d;color:#e6d5ae}
+    .home-bottom-cta {padding:68px 20px;text-align:center;background:#e2d4ad}
+    .home-bottom-cta>span {font:14px 'Noto Serif SC',serif;letter-spacing:.4em;color:#806d48}
+    .home-bottom-cta h3 {color:#413b30}
+    .home-bottom-cta button {margin-top:14px;padding:13px 24px;background:#27343a;border:1px solid #b59b65;color:#f3e8ca;letter-spacing:.08em}
+    #panel-notice>.notice-doc {margin:35px auto 0;max-width:1050px}
+    #panel-notice>.notice-doc:before {content:"卷末 · 使用章程";display:block;text-align:center;padding:18px 0;color:#987e51;font:13px 'Noto Serif SC',serif;letter-spacing:.25em}
+    .tabs-nav {margin-bottom:0}
+    .tabs-nav+.panel {border-top:0}
+    .panel.active {animation:panelReveal .42s ease both}
+    @keyframes panelReveal {from{opacity:.35;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:760px) {
+      .home-landing {margin:-22px -14px 0}
+      .home-mist-scene {height:520px;min-height:500px}
+      .scene-copy {left:7%;width:82%}
+      .scene-copy h2 {font-size:clamp(42px,10vw,62px)}
+      .scene-seal {right:0}
+      .scene-side-note {display:none}
+      .intro-columns {grid-template-columns:1fr;gap:12px}
+      .intro-columns article {min-height:0}
+      .intro-columns p {min-height:0}
+      .home-intro {padding:52px 7%}
+      .home-dark-band {gap:20px;padding:42px 7%}
+      .dark-band-art {font-size:68px}
+    }
+    @media(max-width:480px) {
+      .home-mist-scene {height:490px;min-height:490px}
+      .scene-copy {top:47%;width:86%}
+      .scene-copy h2 {font-size:39px}
+      .scene-intro {font-size:14px}
+      .scene-actions {gap:8px}
+      .scene-actions button {padding:11px 13px;font-size:12px}
+      .home-dark-band {align-items:flex-start}
+      .dark-band-art {font-size:50px}
+    }
+
   </style>
 </head>
 <body>
@@ -1597,6 +1676,56 @@
     </nav>
 
     <section class="panel active" id="panel-notice">
+      <div class="home-landing">
+        <div class="home-mist-scene">
+          <div class="scene-moon"></div>
+          <svg class="scene-art" viewBox="0 0 1400 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="mountainInk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#73858a" stop-opacity=".08"/><stop offset="1" stop-color="#34464d" stop-opacity=".55"/></linearGradient>
+              <linearGradient id="mistInk" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f5f7f4" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#f5f7f4" stop-opacity="0"/></linearGradient>
+            </defs>
+            <path d="M0 430L130 320 205 366 355 190 475 340 610 225 755 390 900 180 1050 365 1180 235 1400 420V560H0Z" fill="url(#mountainInk)"/>
+            <path d="M0 470L180 390 315 425 470 300 625 430 810 310 970 440 1130 335 1400 455V560H0Z" fill="#687a7c" opacity=".23"/>
+            <path d="M0 460Q250 400 430 455T820 440T1400 445V560H0Z" fill="url(#mistInk)"/>
+            <g stroke="#34464d" stroke-width="4" fill="none" opacity=".62">
+              <path d="M1020 330V245M975 254Q1020 208 1065 254L1047 250 1020 225 993 250Z"/>
+              <path d="M985 255H1055M997 270H1043M1005 270V330M1035 270V330M1000 330H1040"/>
+              <path d="M1080 365V310M1050 315Q1080 280 1110 315L1098 310 1080 293 1062 310Z"/>
+            </g>
+            <g stroke="#5b6c70" stroke-width="2" fill="none" opacity=".5">
+              <path d="M0 500Q120 440 240 500T480 500M890 510Q1050 440 1220 500T1400 490"/>
+              <path d="M90 520q30-60 60-5m-30 5q25-90 50-25m1040 10q30-70 60-10m-25 12q28-95 55-35"/>
+            </g>
+          </svg>
+          <div class="scene-copy">
+            <span class="scene-kicker">GHA · THƯ KHỐ DANH TỰ</span>
+            <div class="scene-seal">百<br/><small>名</small></div>
+            <h2>BÁCH DANH<br/><em>THANH GIÁM</em></h2>
+            <p class="scene-chinese">山河入卷 · 名字 lưu truyền</p>
+            <p class="scene-intro">Một nơi lưu giữ danh xưng, ghi nhận chủ danh và kết nối những người trân trọng mỹ học Hán–Việt.</p>
+            <div class="scene-actions">
+              <button type="button" class="scene-primary" data-tab="search">Bắt đầu tra cứu <span>↗</span></button>
+              <button type="button" class="scene-secondary" data-tab="register">Thỉnh danh đăng ký</button>
+            </div>
+          </div>
+          <div class="scene-side-note">藏名於卷<br/>以字為誌</div>
+          <div class="scene-bottom-note">卷 壹　·　百 名 清 鑑　·　GHA</div>
+        </div>
+        <div class="home-intro">
+          <div class="intro-heading"><span>一卷山河</span><h3>Danh tự có nơi lưu dấu</h3><p>Tra cứu minh bạch · Lưu danh trực tuyến · Đối chiếu thuận tiện</p></div>
+          <div class="intro-columns">
+            <article><span class="intro-number">01</span><div class="intro-icon">⌕</div><h4>Tra cứu danh tự</h4><p>Đối chiếu danh tự đã được ghi nhận, kiểm tra mức độ trùng lặp trước khi đăng ký.</p><button type="button" data-tab="search">Mở thư mục tra cứu　→</button></article>
+            <article><span class="intro-number">02</span><div class="intro-icon">冊</div><h4>Bách danh lục</h4><p>Khám phá danh sách danh tự đã công bố cùng thông tin chủ danh và tình trạng lưu danh.</p><button type="button" data-tab="catalog">Khám phá danh lục　→</button></article>
+            <article><span class="intro-number">03</span><div class="intro-icon">印</div><h4>Đăng ký lưu danh</h4><p>Gửi hồ sơ trực tuyến, bổ sung minh chứng và theo dõi quá trình xét duyệt trong tài khoản.</p><button type="button" data-tab="register">Lập hồ sơ đăng ký　→</button></article>
+          </div>
+        </div>
+        <div class="home-dark-band">
+          <div class="dark-band-art">山<br/><span>水</span></div>
+          <div><span class="band-kicker">BÁCH DANH · QUY CHẾ LƯU DANH</span><h3>Danh có chủ · Lưu có chứng</h3><p>Mỗi hồ sơ được tiếp nhận, đối chiếu và xét duyệt trước khi xuất hiện trong danh lục công khai.</p><button type="button" data-tab="notice">Đọc quy chế & hướng dẫn　↗</button></div>
+        </div>
+        <div class="home-bottom-cta"><span>百名清鑑</span><h3>Hãy để danh tự được lưu truyền.</h3><button type="button" data-tab="register">Bắt đầu đăng ký lưu danh</button></div>
+      </div>
+
       <div class="notice-doc">
         <div class="notice-doc-banner">
           <h2 class="notice-doc-heading">LƯU Ý SỬ DỤNG WEBSITE BÁCH DANH THANH GIÁM</h2>

@@ -44,8 +44,20 @@ Deno.serve(async (req) => {
 
     const { data: actorProfile, error: actorError } = await adminClient
       .from("profiles").select("role").eq("id", actorId).maybeSingle();
-    if (actorError || actorProfile?.role !== "super_admin") {
-      return json(403, { error: "Chỉ Super Admin mới được xóa tài khoản." });
+    if (actorError) {
+      console.error("delete-user actor profile lookup failed:", actorError.message);
+      return json(500, {
+        error: "Không đọc được quyền Super Admin từ hồ sơ: " + actorError.message,
+        diagnostic: "actor_profile_lookup_failed"
+      });
+    }
+    if (actorProfile?.role !== "super_admin") {
+      console.warn("delete-user denied: actor role is", actorProfile?.role ?? "missing");
+      return json(403, {
+        error: "Tài khoản gọi chức năng không có vai trò Super Admin.",
+        diagnostic: "actor_role_not_super_admin",
+        actual_role: actorProfile?.role ?? null
+      });
     }
 
     const body = await req.json().catch(() => ({}));
@@ -57,7 +69,11 @@ Deno.serve(async (req) => {
       .from("profiles").select("role").eq("id", targetId).maybeSingle();
     if (targetError || !targetProfile) return json(404, { error: "Không tìm thấy hồ sơ tài khoản." });
     if (targetProfile.role === "super_admin") {
-      return json(403, { error: "Không thể xóa tài khoản Super Admin." });
+      console.warn("delete-user denied: target is super_admin", targetId);
+      return json(403, {
+        error: "Không thể xóa tài khoản Super Admin.",
+        diagnostic: "target_is_super_admin"
+      });
     }
 
     const { data: targetUser, error: targetUserError } = await adminClient.auth.admin.getUserById(targetId);

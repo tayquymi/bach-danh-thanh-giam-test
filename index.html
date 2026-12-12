@@ -2206,6 +2206,7 @@
       <div id="superAdminAccountsSection" style="display:none;border:1px solid var(--gold);border-radius:12px;padding:16px;margin:8px 0 24px;background:rgba(184,138,45,.06);">
         <div class="section-head"><span class="section-hanzi">權限 ·</span><h3 class="section-title" style="font-size:25px;">Quản lý tài khoản</h3><p class="section-sub">Chỉ Super Admin được cấp hoặc thu hồi quyền Admin. Không thể thay đổi quyền Super Admin.</p></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;"><button type="button" class="mini-btn" id="refreshAdminAccountsBtn">↻ Tải danh sách tài khoản</button><span id="adminAccountsCount" style="font-size:13px;color:var(--ink-muted);"></span></div>
+        <input id="adminAccountsSearch" type="search" placeholder="Tìm theo Gmail hoặc tên tài khoản…" aria-label="Tìm tài khoản theo Gmail hoặc tên" style="box-sizing:border-box;width:100%;min-width:0;padding:11px 13px;margin:0 0 12px;border:1px solid var(--paper-border);border-radius:9px;background:#fffdf9;font:13px 'Plus Jakarta Sans',sans-serif;">
         <div id="adminAccountsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div><div id="adminAccountsList"></div>
       </div>
 
@@ -2617,6 +2618,31 @@
       if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); loadNameExclusivityReviews(); loadAdminAuditLogs(); loadPendingLegacyClaims(); }
     }
 
+    let adminAccountsCache = [];
+
+    function renderAdminAccounts() {
+      const list = document.getElementById("adminAccountsList");
+      const count = document.getElementById("adminAccountsCount");
+      const search = String(document.getElementById("adminAccountsSearch")?.value || "").trim().toLocaleLowerCase("vi");
+      if (!list || !count) return;
+      const rows = adminAccountsCache.filter(row => {
+        const haystack = [row.email, row.display_name].filter(Boolean).join(" ").toLocaleLowerCase("vi");
+        return haystack.includes(search);
+      });
+      count.textContent = search
+        ? "Hiển thị " + rows.length + "/" + adminAccountsCache.length + " tài khoản"
+        : "Tổng tài khoản: " + adminAccountsCache.length;
+      const labels = { member: "Thành viên", admin: "Admin", super_admin: "Super Admin" };
+      list.innerHTML = rows.map(row => {
+        const role = String(row.role || "member");
+        const action = role === "member" ? '<button type="button" class="mini-btn" data-account-role="grant">Cấp quyền Admin</button>' : role === "admin" ? '<button type="button" class="mini-btn" data-account-role="revoke">Thu hồi Admin</button>' : '<span class="admin-status">Tài khoản bảo vệ</span>';
+        return '<article class="admin-request-card" data-account-id="' + escapeAdminText(row.user_id) + '" style="margin:9px 0;padding:13px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>' + escapeAdminText(row.display_name || "Chưa đặt tên") + '</strong><strong>' + escapeAdminText(labels[role] || role) + '</strong></div>' +
+          '<div class="admin-request-meta">' + escapeAdminText(row.email || "Không có email") + '<br>Facebook: ' + escapeAdminText(row.facebook_url || "Chưa cập nhật") + '<br>Ngày tạo: ' + escapeAdminText(row.created_at ? new Date(row.created_at).toLocaleDateString("vi-VN") : "—") + '<br>Mã tài khoản: ' + escapeAdminText(row.user_id) + '</div><div style="margin-top:10px;">' + action + '</div></article>';
+      }).join("");
+      if (!rows.length) list.innerHTML = '<p style="color:var(--ink-muted);font-size:13px;">Không tìm thấy tài khoản phù hợp.</p>';
+    }
+
     async function loadAdminAccounts() {
       const section = document.getElementById("superAdminAccountsSection");
       const list = document.getElementById("adminAccountsList");
@@ -2628,17 +2654,9 @@
       feedback.textContent = "Đang tải danh sách tài khoản…";
       const { data, error } = await supabaseClient.rpc("get_admin_account_directory");
       if (error) { feedback.textContent = "Chưa tải được danh sách tài khoản: " + error.message; list.innerHTML = ""; count.textContent = ""; return; }
-      const rows = data || [];
-      count.textContent = "Tổng tài khoản: " + rows.length;
+      adminAccountsCache = data || [];
       feedback.textContent = "Chỉ Super Admin có thể thay đổi quyền tài khoản.";
-      const labels = { member: "Thành viên", admin: "Admin", super_admin: "Super Admin" };
-      list.innerHTML = rows.map(row => {
-        const role = String(row.role || "member");
-        const action = role === "member" ? '<button type="button" class="mini-btn" data-account-role="grant">Cấp quyền Admin</button>' : role === "admin" ? '<button type="button" class="mini-btn" data-account-role="revoke">Thu hồi Admin</button>' : '<span class="admin-status">Tài khoản bảo vệ</span>';
-        return '<article class="admin-request-card" data-account-id="' + escapeAdminText(row.user_id) + '" style="margin:9px 0;padding:13px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">' +
-          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>' + escapeAdminText(row.display_name || "Chưa đặt tên") + '</strong><strong>' + escapeAdminText(labels[role] || role) + '</strong></div>' +
-          '<div class="admin-request-meta">' + escapeAdminText(row.email || "Không có email") + '<br>Facebook: ' + escapeAdminText(row.facebook_url || "Chưa cập nhật") + '<br>Ngày tạo: ' + escapeAdminText(row.created_at ? new Date(row.created_at).toLocaleDateString("vi-VN") : "—") + '<br>Mã tài khoản: ' + escapeAdminText(row.user_id) + '</div><div style="margin-top:10px;">' + action + '</div></article>';
-      }).join("");
+      renderAdminAccounts();
     }
 
     async function changeAdminAccountRole(userId, grant, button) {
@@ -4901,6 +4919,7 @@
         await loadMemberNotifications();
       });
       document.getElementById("refreshAdminAccountsBtn").addEventListener("click", loadAdminAccounts);
+      document.getElementById("adminAccountsSearch").addEventListener("input", renderAdminAccounts);
       document.getElementById("adminAccountsList").addEventListener("click", event => {
         const button = event.target.closest("[data-account-role]");
         if (!button || currentProfileRole !== "super_admin") return;

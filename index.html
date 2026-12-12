@@ -2159,6 +2159,13 @@
         <div id="memberOwnedRecordsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:10px;"></div>
         <div id="memberOwnedRecordsList"></div>
       </div>
+      <div style="margin:10px 0 24px;padding-bottom:18px;border-bottom:1px solid var(--paper-border);">
+        <h3 style="font-family:var(--font-display);font-size:21px;margin:0 0 8px;">Yêu cầu nhận danh tự cũ</h3>
+        <p style="font-size:13px;color:var(--ink-muted);line-height:1.6;">Theo dõi yêu cầu nhận quyền quản lý các danh tự đã tồn tại trong danh lục.</p>
+        <div id="memberLegacyClaimsCount" style="font-size:13px;color:var(--ink-muted);margin:8px 0;"></div>
+        <div id="memberLegacyClaimsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:10px;"></div>
+        <div id="memberLegacyClaimsList"></div>
+      </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
         <button type="button" class="mini-btn" id="refreshMemberHistoryBtn">↻ Tải lịch sử</button>
         <span id="memberHistoryCount" style="font-size:13px;color:var(--ink-muted);"></span>
@@ -2227,6 +2234,20 @@
       </div>
       <div id="adminFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
       <div id="adminRequestsList"></div>
+
+      <div style="border-top:1px solid var(--paper-border);margin-top:24px;padding-top:20px;">
+        <div class="section-head">
+          <span class="section-hanzi">舊籍 ·</span>
+          <h3 class="section-title" style="font-size:25px;">Yêu cầu nhận danh tự cũ</h3>
+          <p class="section-sub">Kiểm tra minh chứng và liên kết danh tự cũ với tài khoản thành viên khi được duyệt.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+          <button type="button" class="mini-btn" id="refreshLegacyClaimsBtn">↻ Tải yêu cầu nhận danh tự</button>
+          <span id="legacyClaimsCount" style="font-size:13px;color:var(--ink-muted);"></span>
+        </div>
+        <div id="legacyClaimsFeedback" role="status" style="font-size:13px;line-height:1.6;margin-bottom:12px;"></div>
+        <div id="legacyClaimsList"></div>
+      </div>
 
       <div style="border-top:1px solid var(--paper-border);margin-top:24px;padding-top:20px;">
         <div class="section-head">
@@ -2584,7 +2605,7 @@
       if (status) status.textContent = "Đã đăng nhập: " + (currentDisplayName || "Thành viên");
       const canManage = ["admin", "super_admin"].includes(currentProfileRole);
       if (adminTab) adminTab.style.display = canManage ? "inline-block" : "none";
-      if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); loadNameExclusivityReviews(); loadAdminAuditLogs(); }
+      if (canManage) { loadPendingAdminRequests(); loadCatalogChangeRequests(); loadNameExclusivityReviews(); loadAdminAuditLogs(); loadPendingLegacyClaims(); }
     }
 
     function escapeAdminText(value) {
@@ -2709,6 +2730,112 @@
         button.disabled = false;
         button.textContent = originalText;
       }
+    }
+
+    async function submitLegacyClaimById(recordId, ownerName, catalogCode, triggerButton) {
+      if (!currentAuthUser) {
+        alert("Bạn cần đăng nhập trước khi gửi yêu cầu nhận danh tự cũ.");
+        document.getElementById("authModal").classList.add("open");
+        return;
+      }
+      const claimantName = (prompt("Nhập họ tên hoặc tên thường dùng để Admin đối chiếu:") || "").trim();
+      if (!claimantName) return;
+      const facebookUrl = (prompt("Đường dẫn Facebook cá nhân (nếu có):") || "").trim();
+      const proofUrl = (prompt("Đường dẫn minh chứng bạn là chủ danh tự (bắt buộc):") || "").trim();
+      if (!proofUrl) {
+        alert("Bạn cần cung cấp đường dẫn minh chứng.");
+        return;
+      }
+      const applicantNote = (prompt("Ghi chú bổ sung cho Admin (không bắt buộc):") || "").trim();
+      if (triggerButton) triggerButton.disabled = true;
+      try {
+        const { error } = await supabaseClient.rpc("submit_legacy_claim", {
+          p_record_id: recordId,
+          p_claimant_name: claimantName,
+          p_facebook_url: facebookUrl || null,
+          p_proof_url: proofUrl,
+          p_applicant_note: applicantNote || null
+        });
+        if (error) throw error;
+        alert("Đã gửi yêu cầu nhận danh tự " + (catalogCode || ownerName || "") + ". Admin sẽ kiểm tra minh chứng.");
+        await loadMemberLegacyClaims();
+      } catch (error) {
+        alert("Chưa gửi được yêu cầu: " + (error.message || "Lỗi không xác định."));
+      } finally {
+        if (triggerButton) triggerButton.disabled = false;
+      }
+    }
+
+    async function loadMemberLegacyClaims() {
+      const list = document.getElementById("memberLegacyClaimsList");
+      const feedback = document.getElementById("memberLegacyClaimsFeedback");
+      const count = document.getElementById("memberLegacyClaimsCount");
+      if (!list || !feedback || !count) return;
+      if (!currentAuthUser) {
+        feedback.textContent = "Vui lòng đăng nhập để xem yêu cầu nhận danh tự cũ.";
+        list.innerHTML = "";
+        count.textContent = "";
+        return;
+      }
+      feedback.textContent = "Đang tải yêu cầu nhận danh tự…";
+      const { data, error } = await supabaseClient.rpc("get_my_legacy_claims");
+      if (error) {
+        feedback.textContent = "Chưa tải được yêu cầu: " + error.message;
+        return;
+      }
+      const rows = (data || []).map(row => typeof row === "string" ? JSON.parse(row) : row);
+      const labels = { pending: "Chờ Admin xét duyệt", approved: "Đã duyệt", rejected: "Đã từ chối" };
+      count.textContent = "Tổng số yêu cầu: " + rows.length;
+      feedback.textContent = rows.length ? "Đây là các yêu cầu bạn đã gửi." : "Bạn chưa gửi yêu cầu nhận danh tự cũ nào.";
+      list.innerHTML = rows.map(row => {
+        const rec = row.record || {};
+        const color = row.review_status === "approved" ? "var(--jade)" : row.review_status === "rejected" ? "var(--crimson)" : "var(--gold)";
+        return '<article class="admin-request-card" style="margin:9px 0;padding:13px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>' + escapeAdminText(rec.catalog_code || "Danh tự cũ") + ' · ' + escapeAdminText(rec.owner_name || "Chưa rõ chủ danh") + '</strong><strong style="color:' + color + ';">' + escapeAdminText(labels[row.review_status] || row.review_status) + '</strong></div>' +
+          '<div style="font-size:13px;color:var(--ink-muted);margin-top:6px;">Gửi lúc: ' + escapeAdminText(row.created_at ? new Date(row.created_at).toLocaleString("vi-VN") : "—") + '</div>' +
+          (row.review_note ? '<div style="font-size:13px;margin-top:6px;">Phản hồi Admin: ' + escapeAdminText(row.review_note) + '</div>' : '') +
+          '</article>';
+      }).join("");
+    }
+
+    async function loadPendingLegacyClaims() {
+      const list = document.getElementById("legacyClaimsList");
+      const feedback = document.getElementById("legacyClaimsFeedback");
+      const count = document.getElementById("legacyClaimsCount");
+      if (!list || !feedback || !count) return;
+      if (!["admin", "super_admin"].includes(currentProfileRole)) {
+        feedback.textContent = "Tài khoản hiện tại không có quyền quản trị.";
+        list.innerHTML = "";
+        count.textContent = "";
+        return;
+      }
+      feedback.textContent = "Đang tải yêu cầu nhận danh tự cũ…";
+      const { data, error } = await supabaseClient.rpc("get_pending_legacy_claims");
+      if (error) {
+        feedback.textContent = "Chưa tải được yêu cầu: " + error.message;
+        list.innerHTML = "";
+        count.textContent = "";
+        return;
+      }
+      const rows = (data || []).map(row => typeof row === "string" ? JSON.parse(row) : row);
+      count.textContent = "Yêu cầu đang chờ: " + rows.length;
+      feedback.textContent = rows.length ? "Kiểm tra thông tin và minh chứng trước khi quyết định." : "Hiện chưa có yêu cầu nhận danh tự cũ đang chờ.";
+      list.innerHTML = rows.map(row => {
+        const rec = row.record || {};
+        const profile = row.applicant_profile || {};
+        const proof = safeAdminUrl(row.proof_url);
+        const fb = safeAdminUrl(row.facebook_url);
+        return '<article class="admin-request-card" data-legacy-request-id="' + escapeAdminText(row.id) + '" style="margin:10px 0;padding:14px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>' + escapeAdminText(rec.catalog_code || "Danh tự") + ' · ' + escapeAdminText(rec.owner_name || "Chưa rõ chủ danh") + '</strong><span class="admin-status">Chờ xét duyệt</span></div>' +
+          '<div class="admin-request-meta">Danh loại: ' + escapeAdminText(rec.category || "—") + ' · Tài khoản: ' + escapeAdminText(profile.display_name || row.claimant_name || "Thành viên") + '<br>Người yêu cầu khai báo: ' + escapeAdminText(row.claimant_name || "—") + '<br>Mã tài khoản: ' + escapeAdminText(row.applicant_id || "—") + '</div>' +
+          '<div style="font-size:13px;line-height:1.7;margin-top:8px;">' +
+          (fb ? '<a class="fb-link" href="' + fb + '" target="_blank" rel="noopener noreferrer">Facebook người yêu cầu</a> · ' : '') +
+          (proof ? '<a class="fb-link" href="' + proof + '" target="_blank" rel="noopener noreferrer">Mở minh chứng</a>' : 'Chưa có liên kết minh chứng hợp lệ') +
+          (row.applicant_note ? '<div>Ghi chú: ' + escapeAdminText(row.applicant_note) + '</div>' : '') +
+          '<div>Mã bản ghi: ' + escapeAdminText(row.record_id) + '</div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button type="button" class="mini-btn" data-legacy-decision="approved">✓ Duyệt nhận danh tự</button><button type="button" class="mini-btn" data-legacy-decision="rejected">Từ chối</button></div>' +
+          '</article>';
+      }).join("");
     }
 
     async function loadPendingAdminRequests() {
@@ -3113,6 +3240,8 @@
           }).join("");
         }
       }
+
+      await loadMemberLegacyClaims();
 
       feedback.textContent = "Đang tải lịch sử yêu cầu…";
       const { data, error } = await supabaseClient
@@ -4427,7 +4556,7 @@
     function mapSupabaseNameRecord(row) {
       const items = Array.isArray(row.name_items) ? [...row.name_items].sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0)) : [];
       const first = items[0] || {};
-      return hydrateRecord({
+      const mapped = hydrateRecord({
         id: row.id,
         code: row.catalog_code || "",
         name: first.han_viet || "",
@@ -4442,6 +4571,9 @@
         categoryType: row.category || "Cá nhân",
         groupMembers: items.slice(1).map(item => item.han_viet).filter(Boolean)
       });
+      mapped.sourceType = row.source_type || "";
+      mapped.applicantId = row.applicant_id || null;
+      return mapped;
     }
 
     async function fetchSupabaseCatalogPage() {
@@ -4458,7 +4590,7 @@
 
       let query = supabaseClient
         .from("name_records")
-        .select("id,catalog_code,category,owner_name,owner_facebook_url,established_at,usage_evidence_url,official_exclusivity_status,exclusivity_evidence_url,origin_notes,created_at", { count: "exact" })
+        .select("id,catalog_code,category,owner_name,owner_facebook_url,established_at,usage_evidence_url,official_exclusivity_status,exclusivity_evidence_url,origin_notes,created_at,source_type,applicant_id", { count: "exact" })
         .eq("publication_status", "published")
         .order("catalog_code", { ascending: true })
         .range(from, to);
@@ -4575,6 +4707,14 @@
           </div>
         `;
 
+        if (item.sourceType === "legacy" && !item.applicantId) {
+          const claimButton = document.createElement("button");
+          claimButton.type = "button";
+          claimButton.className = "action-btn";
+          claimButton.textContent = "✧ Nhận danh tự cũ";
+          claimButton.addEventListener("click", () => submitLegacyClaimById(item.id, item.owner || "", item.code || "", claimButton));
+          article.querySelector(".item-actions").prepend(claimButton);
+        }
         article.querySelector(".req-edit-btn").addEventListener("click", () => openDirectEditRequestModal(item));
         article.querySelector(".req-delete-btn").addEventListener("click", () => openDeleteRequestModal(item));
         listEl.appendChild(article);
@@ -4660,6 +4800,7 @@
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
+      document.getElementById("refreshLegacyClaimsBtn").addEventListener("click", loadPendingLegacyClaims);
       document.getElementById("refreshCatalogChangeRequestsBtn").addEventListener("click", loadCatalogChangeRequests);
       document.getElementById("refreshAdminAuditLogsBtn").addEventListener("click", loadAdminAuditLogs);
       document.getElementById("refreshNameExclusivityBtn").addEventListener("click", loadNameExclusivityReviews);
@@ -4730,6 +4871,33 @@
         if (!detail) return;
         detail.hidden = !detail.hidden;
         button.textContent = detail.hidden ? "＋ Xem thông tin chi tiết" : "－ Thu gọn chi tiết";
+      });
+      document.getElementById("legacyClaimsList").addEventListener("click", async event => {
+        const button = event.target.closest("[data-legacy-decision]");
+        if (!button) return;
+        const card = button.closest("[data-legacy-request-id]");
+        if (!card) return;
+        const decision = button.dataset.legacyDecision;
+        const requestId = card.dataset.legacyRequestId;
+        if (!confirm("Bạn xác nhận " + (decision === "approved" ? "DUYỆT" : "TỪ CHỐI") + " yêu cầu nhận danh tự cũ này?")) return;
+        const note = (prompt("Ghi chú phản hồi cho thành viên (có thể để trống):") || "").trim();
+        button.disabled = true;
+        const feedback = document.getElementById("legacyClaimsFeedback");
+        feedback.textContent = "Đang xử lý yêu cầu…";
+        const { error } = await supabaseClient.rpc("review_legacy_claim", {
+          p_request_id: requestId,
+          p_decision: decision,
+          p_review_note: note || null
+        });
+        if (error) {
+          feedback.textContent = "Chưa xử lý được yêu cầu: " + error.message;
+          button.disabled = false;
+          return;
+        }
+        feedback.textContent = decision === "approved"
+          ? "Đã duyệt. Danh tự đã được liên kết với tài khoản thành viên."
+          : "Đã từ chối. Danh tự gốc vẫn được giữ nguyên.";
+        await loadPendingLegacyClaims();
       });
       document.getElementById("adminRequestsList").addEventListener("click", event => {
         const approveButton = event.target.closest("[data-admin-approve]");

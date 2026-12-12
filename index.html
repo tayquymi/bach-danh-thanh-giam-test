@@ -2673,34 +2673,53 @@
     }
 
     async function deleteAdminAccount(userId, button) {
-      if (currentProfileRole !== "super_admin") return;
-      const target = adminAccountsCache.find(row => String(row.user_id) === String(userId));
-      if (!target || !["member", "admin"].includes(String(target.role))) return;
-      const email = String(target.email || "").trim();
-      if (!email) {
-        document.getElementById("adminAccountsFeedback").textContent = "Không thể xác nhận vì tài khoản này không có email hiển thị.";
+      const feedback = document.getElementById("adminAccountsFeedback");
+      if (currentProfileRole !== "super_admin") {
+        feedback.textContent = "Từ chối thao tác: tài khoản hiện tại không có quyền Super Admin.";
         return;
       }
-      if (!confirm("CẢNH BÁO: Thao tác này xóa vĩnh viễn tài khoản đăng nhập và hồ sơ thành viên. Danh tự đã công bố và lịch sử liên quan được giữ lại; thông báo riêng của tài khoản sẽ bị xóa. Bạn có chắc chắn muốn tiếp tục?")) return;
+      const target = adminAccountsCache.find(row => String(row.user_id) === String(userId));
+      if (!target) {
+        feedback.textContent = "Không tìm thấy tài khoản trong danh sách đang tải. Hãy làm mới danh sách rồi thử lại.";
+        return;
+      }
+      if (!["member", "admin"].includes(String(target.role))) {
+        feedback.textContent = "Tài khoản này được bảo vệ và không thể xóa.";
+        return;
+      }
+      const email = String(target.email || "").trim();
+      if (!email) {
+        feedback.textContent = "Không thể xác nhận vì tài khoản này không có email hiển thị.";
+        return;
+      }
+      feedback.textContent = "Đã nhận yêu cầu xóa tài khoản " + email + ".";
+      if (!confirm("CẢNH BÁO: Thao tác này xóa vĩnh viễn tài khoản đăng nhập và hồ sơ thành viên. Danh tự đã công bố và lịch sử liên quan được giữ lại; thông báo riêng của tài khoản sẽ bị xóa. Bạn có chắc chắn muốn tiếp tục?")) {
+        feedback.textContent = "Bạn đã hủy thao tác xóa.";
+        return;
+      }
       const typedEmail = prompt("Để xác nhận, hãy nhập chính xác email của tài khoản cần xóa:\\n" + email);
       if (typedEmail === null || typedEmail.trim().toLocaleLowerCase("vi") !== email.toLocaleLowerCase("vi")) {
-        document.getElementById("adminAccountsFeedback").textContent = "Đã hủy thao tác: email xác nhận không khớp.";
+        feedback.textContent = "Đã hủy thao tác: email xác nhận không khớp.";
         return;
       }
       button.disabled = true;
-      const feedback = document.getElementById("adminAccountsFeedback");
-      feedback.textContent = "Đang xóa vĩnh viễn tài khoản…";
-      const { data, error } = await supabaseClient.functions.invoke("delete-user", {
-        body: { user_id: userId }
-      });
-      if (error || !data?.success) {
-        feedback.textContent = "Chưa xóa được tài khoản: " + (data?.error || error?.message || "Lỗi không xác định.");
+      feedback.textContent = "Đang gửi yêu cầu xóa tài khoản đến Supabase…";
+      try {
+        const { data, error } = await supabaseClient.functions.invoke("delete-user", {
+          body: { user_id: userId }
+        });
+        if (error || !data?.success) {
+          feedback.textContent = "Chưa xóa được tài khoản: " + (data?.error || error?.message || "Lỗi không xác định.");
+          button.disabled = false;
+          return;
+        }
+        feedback.textContent = data.warning || "Đã xóa vĩnh viễn tài khoản " + email + ".";
+        await loadAdminAccounts();
+        await loadAdminAuditLogs();
+      } catch (error) {
+        feedback.textContent = "Lỗi khi gọi chức năng xóa: " + (error?.message || String(error));
         button.disabled = false;
-        return;
       }
-      feedback.textContent = data.warning || "Đã xóa vĩnh viễn tài khoản " + email + ".";
-      await loadAdminAccounts();
-      await loadAdminAuditLogs();
     }
 
     function escapeAdminText(value) {
@@ -4951,15 +4970,16 @@
       });
       document.getElementById("refreshAdminAccountsBtn").addEventListener("click", loadAdminAccounts);
       document.getElementById("adminAccountsSearch").addEventListener("input", renderAdminAccounts);
-      document.getElementById("adminAccountsList").addEventListener("click", event => {
-        if (currentProfileRole !== "super_admin") return;
+      document.getElementById("adminAccountsList").addEventListener("click", async event => {
         const card = event.target.closest("[data-account-id]");
         if (!card) return;
         const deleteButton = event.target.closest("[data-account-delete]");
         if (deleteButton) {
-          deleteAdminAccount(card.dataset.accountId, deleteButton);
+          event.preventDefault();
+          await deleteAdminAccount(card.dataset.accountId, deleteButton);
           return;
         }
+        if (currentProfileRole !== "super_admin") return;
         const button = event.target.closest("[data-account-role]");
         if (button) changeAdminAccountRole(card.dataset.accountId, button.dataset.accountRole === "grant", button);
       });

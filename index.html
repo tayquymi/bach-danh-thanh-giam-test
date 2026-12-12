@@ -2635,7 +2635,7 @@
       const labels = { member: "Thành viên", admin: "Admin", super_admin: "Super Admin" };
       list.innerHTML = rows.map(row => {
         const role = String(row.role || "member");
-        const action = role === "member" ? '<button type="button" class="mini-btn" data-account-role="grant">Cấp quyền Admin</button>' : role === "admin" ? '<button type="button" class="mini-btn" data-account-role="revoke">Thu hồi Admin</button>' : '<span class="admin-status">Tài khoản bảo vệ</span>';
+        const action = role === "member" ? '<button type="button" class="mini-btn" data-account-role="grant">Cấp quyền Admin</button> <button type="button" class="mini-btn" data-account-delete style="border-color:#a33;color:#a33;">Xóa vĩnh viễn</button>' : role === "admin" ? '<button type="button" class="mini-btn" data-account-role="revoke">Thu hồi Admin</button> <button type="button" class="mini-btn" data-account-delete style="border-color:#a33;color:#a33;">Xóa vĩnh viễn</button>' : '<span class="admin-status">Tài khoản bảo vệ</span>';
         return '<article class="admin-request-card" data-account-id="' + escapeAdminText(row.user_id) + '" style="margin:9px 0;padding:13px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">' +
           '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>' + escapeAdminText(row.display_name || "Chưa đặt tên") + '</strong><strong>' + escapeAdminText(labels[role] || role) + '</strong></div>' +
           '<div class="admin-request-meta">' + escapeAdminText(row.email || "Không có email") + '<br>Facebook: ' + escapeAdminText(row.facebook_url || "Chưa cập nhật") + '<br>Ngày tạo: ' + escapeAdminText(row.created_at ? new Date(row.created_at).toLocaleDateString("vi-VN") : "—") + '<br>Mã tài khoản: ' + escapeAdminText(row.user_id) + '</div><div style="margin-top:10px;">' + action + '</div></article>';
@@ -2668,6 +2668,37 @@
       const { error } = await supabaseClient.rpc("set_admin_account_role", { p_user_id: userId, p_grant_admin: grant });
       if (error) { feedback.textContent = "Chưa thay đổi được quyền: " + error.message; button.disabled = false; return; }
       feedback.textContent = grant ? "Đã cấp quyền Admin." : "Đã thu hồi quyền Admin.";
+      await loadAdminAccounts();
+      await loadAdminAuditLogs();
+    }
+
+    async function deleteAdminAccount(userId, button) {
+      if (currentProfileRole !== "super_admin") return;
+      const target = adminAccountsCache.find(row => String(row.user_id) === String(userId));
+      if (!target || !["member", "admin"].includes(String(target.role))) return;
+      const email = String(target.email || "").trim();
+      if (!email) {
+        document.getElementById("adminAccountsFeedback").textContent = "Không thể xác nhận vì tài khoản này không có email hiển thị.";
+        return;
+      }
+      if (!confirm("CẢNH BÁO: Thao tác này xóa vĩnh viễn tài khoản đăng nhập và hồ sơ thành viên. Danh tự đã công bố và lịch sử liên quan được giữ lại; thông báo riêng của tài khoản sẽ bị xóa. Bạn có chắc chắn muốn tiếp tục?")) return;
+      const typedEmail = prompt("Để xác nhận, hãy nhập chính xác email của tài khoản cần xóa:\\n" + email);
+      if (typedEmail === null || typedEmail.trim().toLocaleLowerCase("vi") !== email.toLocaleLowerCase("vi")) {
+        document.getElementById("adminAccountsFeedback").textContent = "Đã hủy thao tác: email xác nhận không khớp.";
+        return;
+      }
+      button.disabled = true;
+      const feedback = document.getElementById("adminAccountsFeedback");
+      feedback.textContent = "Đang xóa vĩnh viễn tài khoản…";
+      const { data, error } = await supabaseClient.functions.invoke("delete-user", {
+        body: { user_id: userId }
+      });
+      if (error || !data?.success) {
+        feedback.textContent = "Chưa xóa được tài khoản: " + (data?.error || error?.message || "Lỗi không xác định.");
+        button.disabled = false;
+        return;
+      }
+      feedback.textContent = data.warning || "Đã xóa vĩnh viễn tài khoản " + email + ".";
       await loadAdminAccounts();
       await loadAdminAuditLogs();
     }
@@ -4921,10 +4952,16 @@
       document.getElementById("refreshAdminAccountsBtn").addEventListener("click", loadAdminAccounts);
       document.getElementById("adminAccountsSearch").addEventListener("input", renderAdminAccounts);
       document.getElementById("adminAccountsList").addEventListener("click", event => {
+        if (currentProfileRole !== "super_admin") return;
+        const card = event.target.closest("[data-account-id]");
+        if (!card) return;
+        const deleteButton = event.target.closest("[data-account-delete]");
+        if (deleteButton) {
+          deleteAdminAccount(card.dataset.accountId, deleteButton);
+          return;
+        }
         const button = event.target.closest("[data-account-role]");
-        if (!button || currentProfileRole !== "super_admin") return;
-        const card = button.closest("[data-account-id]");
-        if (card) changeAdminAccountRole(card.dataset.accountId, button.dataset.accountRole === "grant", button);
+        if (button) changeAdminAccountRole(card.dataset.accountId, button.dataset.accountRole === "grant", button);
       });
       document.getElementById("adminRequestSearch").addEventListener("input", renderAdminRequests);
       document.getElementById("adminRequestCategory").addEventListener("change", renderAdminRequests);

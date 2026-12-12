@@ -4043,6 +4043,21 @@
           });
         });
 
+      const matchedRecordIds = [...new Set(matches.map(match => match.record.id).filter(Boolean))];
+      if (matchedRecordIds.length) {
+        const { data: claimMetaRows } = await supabaseClient
+          .from("name_records")
+          .select("id,source_type,applicant_id")
+          .in("id", matchedRecordIds);
+        const claimMeta = {};
+        (claimMetaRows || []).forEach(row => { claimMeta[row.id] = row; });
+        matches.forEach(match => {
+          const meta = claimMeta[match.record.id] || {};
+          match.record.sourceType = meta.source_type || "";
+          match.record.applicantId = meta.applicant_id || null;
+        });
+      }
+
       matches.sort((a, b) => a.info.level - b.info.level || String(a.record.code || "").localeCompare(String(b.record.code || ""), "vi"));
 
       if (matches.length === 0) {
@@ -4106,6 +4121,23 @@
       });
 
       resultContainer.innerHTML = html;
+      const matchCards = resultContainer.querySelectorAll(".match-card");
+      let matchCardIndex = 0;
+      [1, 2, 3, 4].forEach(level => {
+        grouped[level].forEach(({ record }) => {
+          const card = matchCards[matchCardIndex++];
+          if (!card || record.sourceType !== "legacy" || record.applicantId) return;
+          const claimWrap = document.createElement("div");
+          claimWrap.style.marginTop = "10px";
+          const claimButton = document.createElement("button");
+          claimButton.type = "button";
+          claimButton.className = "action-btn";
+          claimButton.textContent = "✧ Yêu cầu nhận danh tự cũ";
+          claimButton.addEventListener("click", () => submitLegacyClaimById(record.id, record.owner || "", record.code || "", claimButton));
+          claimWrap.appendChild(claimButton);
+          card.appendChild(claimWrap);
+        });
+      });
       } catch (error) {
         console.error("Public catalog search failed:", error);
         resultContainer.innerHTML = `<div class="level-group"><p style="margin:0;color:var(--crimson);">Chưa thể tra cứu lúc này. Vui lòng thử lại sau.</p></div>`;

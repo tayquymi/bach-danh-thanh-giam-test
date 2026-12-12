@@ -2325,6 +2325,14 @@
           <button type="submit" class="primary-btn" id="authSignInBtn" style="width:auto;padding:8px 18px;">Đăng nhập</button>
         </div>
       </form>
+      <section id="memberFacebookPanel" style="display:none;margin-top:16px;padding:14px;border:1px solid var(--paper-border);border-radius:10px;background:#fffdf9;">
+        <h4 style="margin:0 0 7px;color:var(--crimson-dark);font-family:'Cormorant Garamond',serif;font-size:19px;">Thông tin liên kết Facebook</h4>
+        <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:var(--ink-muted);">Cập nhật đường dẫn Facebook cá nhân để bộ phận quản trị thuận tiện liên hệ khi cần xác minh hồ sơ.</p>
+        <label class="field-label" for="memberFacebookUrl">Đường dẫn Facebook</label>
+        <input id="memberFacebookUrl" class="input-control" type="url" maxlength="500" placeholder="https://www.facebook.com/ten.tai.khoan">
+        <div id="memberFacebookFeedback" style="font-size:13px;line-height:1.5;margin:8px 0;"></div>
+        <div style="display:flex;justify-content:flex-end;"><button type="button" class="primary-btn" id="saveMemberFacebookBtn" style="width:auto;padding:8px 18px;">Lưu liên kết Facebook</button></div>
+      </section>
     <div id="passwordRecoveryPanel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--paper-border);">
       <h4 style="margin:0 0 8px;color:var(--crimson-dark);">Đặt mật khẩu mới</h4>
       <p style="font-size:13px;line-height:1.55;color:var(--ink-muted);margin:0 0 10px;">Nhập mật khẩu mới cho tài khoản quản trị của bạn.</p>
@@ -2581,6 +2589,8 @@
       if (status) status.textContent = user ? `Đã đăng nhập: ${currentDisplayName || "Thành viên"}` : "Chưa đăng nhập";
       if (openBtn) openBtn.textContent = user ? "Tài khoản" : "Đăng nhập / Đăng ký";
       if (outBtn) outBtn.style.display = user ? "inline-block" : "none";
+      const facebookPanel = document.getElementById("memberFacebookPanel");
+      if (facebookPanel) facebookPanel.style.display = user ? "block" : "none";
       if (!user) {
         currentProfileRole = "member";
         if (adminTab) adminTab.style.display = "none";
@@ -2597,7 +2607,7 @@
       }
       const { data, error } = await supabaseClient
         .from("profiles")
-        .select("role,display_name")
+        .select("role,display_name,facebook_url")
         .eq("id", user.id)
         .maybeSingle();
       if (error) {
@@ -2608,6 +2618,10 @@
       }
       currentProfileRole = data?.role || "member";
       currentDisplayName = String(data?.display_name || user.user_metadata?.display_name || "").trim();
+      const facebookInput = document.getElementById("memberFacebookUrl");
+      if (facebookInput && document.activeElement !== facebookInput) facebookInput.value = String(data?.facebook_url || "");
+      const facebookPanel = document.getElementById("memberFacebookPanel");
+      if (facebookPanel) facebookPanel.style.display = "block";
       const status = document.getElementById("authStatusText");
       if (status) status.textContent = "Đã đăng nhập: " + (currentDisplayName || "Thành viên");
       const canManage = ["admin", "super_admin"].includes(currentProfileRole);
@@ -3531,6 +3545,42 @@
       } catch (error) {
         feedback.textContent = error.message || "Không thể cập nhật mật khẩu.";
         feedback.style.color = "var(--crimson)";
+      }
+    }
+
+    async function saveMemberFacebookUrl() {
+      const input = document.getElementById("memberFacebookUrl");
+      const feedback = document.getElementById("memberFacebookFeedback");
+      const button = document.getElementById("saveMemberFacebookBtn");
+      if (!currentAuthUser) { feedback.textContent = "Vui lòng đăng nhập trước khi cập nhật."; return; }
+      const value = String(input?.value || "").trim();
+      let normalized = null;
+      if (value) {
+        try {
+          const parsed = new URL(value);
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+          if (!["facebook.com", "m.facebook.com", "fb.com"].includes(host) || parsed.protocol !== "https:") throw new Error("invalid");
+          normalized = parsed.href;
+        } catch (_) {
+          feedback.textContent = "Vui lòng nhập đường dẫn Facebook hợp lệ, bắt đầu bằng https://www.facebook.com/...";
+          feedback.style.color = "var(--crimson)";
+          return;
+        }
+      }
+      button.disabled = true;
+      feedback.textContent = "Đang lưu thông tin…";
+      feedback.style.color = "var(--ink-muted)";
+      try {
+        const { error } = await supabaseClient.from("profiles").update({ facebook_url: normalized }).eq("id", currentAuthUser.id);
+        if (error) throw error;
+        feedback.textContent = normalized ? "Đã cập nhật liên kết Facebook." : "Đã xóa liên kết Facebook khỏi hồ sơ.";
+        feedback.style.color = "var(--jade)";
+        if (currentProfileRole === "super_admin") await loadAdminAccounts();
+      } catch (error) {
+        feedback.textContent = "Chưa lưu được thông tin: " + (error.message || "Lỗi không xác định") + ". Nếu lỗi liên quan đến quyền dữ liệu, cần bổ sung quyền cập nhật hồ sơ của chính tài khoản.";
+        feedback.style.color = "var(--crimson)";
+      } finally {
+        button.disabled = false;
       }
     }
 
@@ -4943,6 +4993,7 @@
       });
       document.getElementById("closeAuthModalBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("open"));
       document.getElementById("authSignUpBtn").addEventListener("click", signUpMember);
+      document.getElementById("saveMemberFacebookBtn").addEventListener("click", saveMemberFacebookUrl);
       document.getElementById("authForm").addEventListener("submit", signInMember);
       document.getElementById("authSignOutBtn").addEventListener("click", signOutMember);
       document.getElementById("refreshAdminRequestsBtn").addEventListener("click", loadPendingAdminRequests);
